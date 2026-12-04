@@ -81,6 +81,7 @@ describe('SearchAPI AI answer normalizer', () => {
               rows: [
                 ['Acme Cull', 'Speed | volume'],
                 ['Orbit Sort', 'Local'],
+                ['Path \\| comparison', 'First\r\nsecond\rthird\nfourth'],
               ],
             },
           },
@@ -92,7 +93,7 @@ describe('SearchAPI AI answer normalizer', () => {
     );
 
     expect(normalized.content).toBe(
-      '| Tool | Best for |\n| --- | --- |\n| Acme Cull | Speed \\| volume |\n| Orbit Sort | Local |\n\nKit | Latency\nOrbit Cam | 0.5 s',
+      '| Tool | Best for |\n| --- | --- |\n| Acme Cull | Speed \\| volume |\n| Orbit Sort | Local |\n| Path \\\\\\| comparison | First second third fourth |\n\nKit | Latency\nOrbit Cam | 0.5 s',
     );
   });
 
