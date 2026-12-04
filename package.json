@@ -1,6 +1,6 @@
 {
   "name": "librarium",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Research one question across search and AI sources and keep answers, citations and costs in resumable Runs",
   "type": "module",
   "main": "./dist/index.js",
