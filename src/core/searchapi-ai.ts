@@ -186,7 +186,10 @@ function renderTable(table: Record<string, unknown>): string {
     Array.isArray(cells) && cells.length > 0
       ? `| ${cells
           .map((cell) =>
-            (text(cell) ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' '),
+            (text(cell) ?? '')
+              .replace(/\\/g, '\\\\')
+              .replace(/\|/g, '\\|')
+              .replace(/\r\n|\r|\n/g, ' '),
           )
           .join(' | ')} |`
       : undefined;
