@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-04
+
 ### Fixed
 
 - SearchAPI AI answers render `table` text blocks in the fallback used when `markdown` is unusable: a Markdown table from `table.headers` and `table.rows`, else the block's `answer`. Before, every table block was dropped, including Google AI Mode product comparisons (headers and rows, no answer, since SearchAPI's December 2026 changelog) and Bing Copilot tables.
