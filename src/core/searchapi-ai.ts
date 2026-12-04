@@ -168,9 +168,35 @@ function renderBlock(value: unknown, depth = 0): string[] {
     case 'list_item':
     case 'item':
       return renderListItem(value, depth);
+    case 'table': {
+      // Google AI Mode comparisons carry only `table.headers` and
+      // `table.rows`; Bing Copilot's also carry a pipe-joined `answer`.
+      const table = isRecord(value.table) ? renderTable(value.table) : '';
+      const rendered = table || body;
+      return rendered ? [rendered] : [];
+    }
     default:
       return [];
   }
+}
+
+/** A Markdown table from a table block's headers and rows, or '' without cells. */
+function renderTable(table: Record<string, unknown>): string {
+  const line = (cells: unknown): string | undefined =>
+    Array.isArray(cells) && cells.length > 0
+      ? `| ${cells
+          .map((cell) =>
+            (text(cell) ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' '),
+          )
+          .join(' | ')} |`
+      : undefined;
+  const head = line(table.headers);
+  const rows = Array.isArray(table.rows) ? table.rows : [];
+  const body = rows.map(line).filter((row): row is string => Boolean(row));
+  if (!head && body.length === 0) return '';
+  const headerCount = Array.isArray(table.headers) ? table.headers.length : 0;
+  const separator = head ? [`|${' --- |'.repeat(headerCount)}`] : [];
+  return [...(head ? [head] : []), ...separator, ...body].join('\n');
 }
 
 function appendChildren(

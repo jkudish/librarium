@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- SearchAPI AI answers render `table` text blocks in the fallback used when `markdown` is unusable: a Markdown table from `table.headers` and `table.rows`, else the block's `answer`. Before, every table block was dropped, including Google AI Mode product comparisons (headers and rows, no answer, since SearchAPI's December 2026 changelog) and Bing Copilot tables.
+
 ## [2.1.0] - 2026-11-27
 
 Requires librarium-spec 1.3.0. If you configure `collector: dataforseo` or `collector: cloro`, this release pairs with librarium-spec 1.3: the spec's JS ids for those collectors ship there, and earlier spec versions do not list them.

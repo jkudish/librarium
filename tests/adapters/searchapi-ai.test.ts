@@ -68,6 +68,34 @@ describe('SearchAPI AI answer normalizer', () => {
     ]);
   });
 
+  it('renders table blocks from their headers and rows, with or without an answer', () => {
+    const normalized = normalizeSearchApiAiAnswer(
+      {
+        markdown: 'See [broken](https://example.test/x',
+        text_blocks: [
+          // Google AI Mode product comparisons: headers and rows, no answer.
+          {
+            type: 'table',
+            table: {
+              headers: ['Tool', 'Best for'],
+              rows: [
+                ['Acme Cull', 'Speed | volume'],
+                ['Orbit Sort', 'Local'],
+              ],
+            },
+          },
+          // A table block with only a pipe-joined answer keeps the answer.
+          { type: 'table', answer: 'Kit | Latency\nOrbit Cam | 0.5 s' },
+        ],
+      },
+      'searchapi-google-ai-mode',
+    );
+
+    expect(normalized.content).toBe(
+      '| Tool | Best for |\n| --- | --- |\n| Acme Cull | Speed \\| volume |\n| Orbit Sort | Local |\n\nKit | Latency\nOrbit Cam | 0.5 s',
+    );
+  });
+
   it('rejects reference URLs containing usernames or passwords', () => {
     expect(
       normalizeSearchApiReferenceLinks(
