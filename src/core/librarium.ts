@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { ProviderBase } from '../adapters/base.js';
 import { initializeProviders } from '../adapters/index.js';
+import { MonidProvider } from '../adapters/monid.js';
 import { INTERNAL_ADAPTER_PUBLIC_PROVIDER_IDS } from '../internal-adapter-ids.js';
 import type { Provider, ProviderResult } from '../types.js';
 import { reportedCostDecimal } from './budget.js';
@@ -138,7 +139,15 @@ export function createLibrarium(input: LibrariumOptions = {}): Librarium {
     false,
     ['sign', 'verify'],
   );
-  const custom = input.customSources ?? [];
+  const monid = env.MONID_API_KEY
+    ? new MonidProvider({ credentials: { env } })
+    : undefined;
+  const custom: CustomSource[] = monid
+    ? [
+        ...(input.customSources ?? []),
+        { id: monid.id, name: monid.displayName, quick: monid },
+      ]
+    : (input.customSources ?? []);
   const definitions = [
     ...SOURCE_CATALOG,
     ...custom.map(
@@ -181,6 +190,8 @@ export function createLibrarium(input: LibrariumOptions = {}): Librarium {
     depth: 'quick' | 'deep',
     options: Record<string, unknown>,
   ) => {
+    if (monid && source.id === monid.id && depth === 'quick')
+      return env.MONID_API_KEY;
     const configured =
       source.kind === 'engine'
         ? engineConfig(source)
@@ -1092,8 +1103,11 @@ export function createLibrarium(input: LibrariumOptions = {}): Librarium {
           }
         : source,
     );
+    const configured = setup(options.options);
+    if (monid && !options.only)
+      configured.sources = configured.sources.filter((id) => id !== monid.id);
     const selected = selectSources(
-      setup(options.options),
+      configured,
       plan.estimates,
       {
         question: q,
