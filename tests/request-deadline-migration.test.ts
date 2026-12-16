@@ -622,6 +622,7 @@ describe('v1 total request-deadline migration', () => {
       'perplexity-search',
       'brave-search',
       'jina-search',
+      'keenable-search',
       'firecrawl-search',
       'searchapi',
       'serpapi',
@@ -666,7 +667,7 @@ describe('v1 total request-deadline migration', () => {
     expect(
       BUILTIN_PROFILE_BINDING_SPECS.map((spec) => spec.adapter_id),
     ).toEqual(expectedAdapterIds);
-    expect(new Set(expectedAdapterIds).size).toBe(63);
+    expect(new Set(expectedAdapterIds).size).toBe(64);
     const declarations = new Map(
       catalogProfileRefs(BUILTIN_PROVIDER_CATALOG).map(
         ({ entry, declaration }) => [

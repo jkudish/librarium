@@ -1026,6 +1026,34 @@ export const BUILTIN_PROVIDER_CATALOG: readonly ProviderCatalogEntry[] = [
     ],
   },
   {
+    provider_id: 'keenable',
+    order: 185,
+    aliases: ['keenable-search'],
+    display: {
+      family: 'Keenable',
+      name: 'Keenable',
+      description: 'Fast ranked web results from Keenable’s own index.',
+      best_for: 'Low-latency source discovery from an independent index.',
+      setup_url: 'https://docs.keenable.ai/api-reference/search',
+    },
+    credential: {
+      env_var: 'KEENABLE_API_KEY',
+      required: true,
+      auto_enable: false,
+    },
+    profiles: [
+      declare({
+        profile_id: 'search',
+        selection_order: 335,
+        target: NOT_APPLICABLE_TARGET,
+        result_kind: 'search_results',
+        corpora: ['web'],
+        retrieval_method: 'search_endpoint',
+        operator_id: 'keenable',
+      }),
+    ],
+  },
+  {
     provider_id: 'firecrawl-search',
     order: 190,
     aliases: [],

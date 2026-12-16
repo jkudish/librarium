@@ -83,9 +83,9 @@ Without `--only`, Librarium uses every research source you have set up, at
 quick depth. `--only` and `--skip` take comma-separated source, engine or
 saved group names. Naming a source without credentials is an error.
 
-There are 16 research sources: `brave`, `claude`, `exa`, `firecrawl`,
-`gemini`, `google`, `grok`, `jina`, `kagi`, `openai`, `openrouter`,
-`parallel`, `perplexity`, `tavily`, `valyu` and `you`.
+There are 17 research sources: `brave`, `claude`, `exa`, `firecrawl`,
+`gemini`, `google`, `grok`, `jina`, `kagi`, `keenable`, `openai`,
+`openrouter`, `parallel`, `perplexity`, `tavily`, `valyu` and `you`.
 
 There are 6 engines: `chatgpt`, `gemini-app`, `google-ai-mode`,
 `google-ai-overview`, `copilot` and `bing-ai-mode`. Engines record what a
