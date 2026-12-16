@@ -23,11 +23,7 @@ import {
 import { RESEARCH_REQUEST_LIMITS } from './research-request.js';
 
 export type CoordinatorTerminalOutcome =
-  | 'succeeded'
-  | 'partial'
-  | 'unsuccessful'
-  | 'cancelled'
-  | 'failed';
+  'succeeded' | 'partial' | 'unsuccessful' | 'cancelled' | 'failed';
 
 export type CoordinatorStatus = 'running' | CoordinatorTerminalOutcome;
 
@@ -43,9 +39,7 @@ export type CoordinatorAttemptStatus =
   | 'cancelled';
 
 export type CoordinatorSlotStatus =
-  | 'unstarted'
-  | 'fallback_pending'
-  | CoordinatorAttemptStatus;
+  'unstarted' | 'fallback_pending' | CoordinatorAttemptStatus;
 
 export interface CoordinatorBudgetState {
   max_estimated_cost_microusd?: string;

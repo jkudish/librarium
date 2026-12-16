@@ -261,8 +261,7 @@ export interface ScriptCustomProviderSource {
 }
 
 export type CustomProviderSource =
-  | NpmCustomProviderSource
-  | ScriptCustomProviderSource;
+  NpmCustomProviderSource | ScriptCustomProviderSource;
 
 export interface CustomProviderRuntimeConfig {
   apiKey?: string;

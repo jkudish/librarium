@@ -5,10 +5,7 @@ import type { ProviderUsage } from './types.js';
 export { costMicrousdFromUsd } from './core/budget.js';
 
 export type PaidRunStage =
-  | 'refinement'
-  | 'research'
-  | 'synthesis'
-  | 'verification';
+  'refinement' | 'research' | 'synthesis' | 'verification';
 
 export interface PaidStageProvider {
   readonly provider: string;

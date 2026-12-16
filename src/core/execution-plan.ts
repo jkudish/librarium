@@ -126,8 +126,7 @@ export interface PreparationDependencies {
 }
 
 export type ExactProfileRemoteCancellationPolicy =
-  | 'supported_exact_profile'
-  | 'reconcile_only';
+  'supported_exact_profile' | 'reconcile_only';
 
 export interface PreparedProfilePlan {
   readonly profile_key: string;

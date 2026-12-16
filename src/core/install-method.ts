@@ -3,11 +3,7 @@
  */
 
 export type InstallMethod =
-  | 'homebrew'
-  | 'sea-standalone'
-  | 'pnpm'
-  | 'yarn'
-  | 'npm';
+  'homebrew' | 'sea-standalone' | 'pnpm' | 'yarn' | 'npm';
 
 /**
  * Check if running as a Node.js Single Executable Application.
