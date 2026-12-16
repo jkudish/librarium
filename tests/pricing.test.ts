@@ -112,15 +112,21 @@ describe('pricing snapshot validation', () => {
     ].sort();
 
     expect(priced).toEqual(bound);
-    expect(priced).toHaveLength(62);
+    expect(priced).toHaveLength(64);
     expect(priced).not.toContain('searchapi-perplexity/surface');
-    // Only tiered research profiles have more than one definition: one per
-    // You.com effort, Parallel processor, or Valyu mode.
+    // Only tiered profiles have more than one definition: one per You.com
+    // effort, Parallel processor, Valyu mode, or SpecStream speed or depth.
     const repeated = BUILTIN_PRICING_SNAPSHOT.definitions
       .map(({ provider_id, profile_id }) => `${provider_id}/${profile_id}`)
       .filter((key, index, all) => all.indexOf(key) !== index);
     expect(new Set(repeated)).toEqual(
-      new Set(['you-research/research', 'parallel/research', 'valyu/research']),
+      new Set([
+        'you-research/research',
+        'parallel/research',
+        'valyu/research',
+        'specstream/search',
+        'specstream/research',
+      ]),
     );
     expect(
       new Set(BUILTIN_PRICING_SNAPSHOT.definitions.map(({ id }) => id)).size,
@@ -656,10 +662,10 @@ describe('pricing snapshot validation', () => {
 
   it('pins and verifies the reviewed built-in fingerprint', async () => {
     expect(BUILTIN_PRICING_SNAPSHOT.fingerprint).toBe(
-      'sha256:f730f9d61caeb22c35e0e3ca6ab468f0aacf9b239bf7b0a212378545bd0d3951',
+      'sha256:3830fe0658203e0c28dd2bdef66398aca63bb0a938eb657f3b4d629a2f9126a7',
     );
     expect(pricingSnapshotFingerprint(BUILTIN_PRICING_SNAPSHOT)).toBe(
-      'sha256:f730f9d61caeb22c35e0e3ca6ab468f0aacf9b239bf7b0a212378545bd0d3951',
+      'sha256:3830fe0658203e0c28dd2bdef66398aca63bb0a938eb657f3b4d629a2f9126a7',
     );
     expect(
       `sha256:${createHash('sha256')

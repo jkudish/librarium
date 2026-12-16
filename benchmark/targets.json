@@ -58,6 +58,13 @@
       "costConfidence": "unknown"
     },
     {
+      "id": "specstream-research",
+      "tier": "deep-research",
+      "envVar": "SPECSTREAM_API_KEY",
+      "estimatedCostUsd": 0.3,
+      "costConfidence": "estimated"
+    },
+    {
       "id": "perplexity-sonar-pro",
       "tier": "ai-grounded",
       "envVar": "PERPLEXITY_API_KEY",
@@ -252,6 +259,13 @@
       "costConfidence": "unknown"
     },
     {
+      "id": "specstream-search",
+      "tier": "ai-grounded",
+      "envVar": "SPECSTREAM_API_KEY",
+      "estimatedCostUsd": 0.005,
+      "costConfidence": "estimated"
+    },
+    {
       "id": "claude",
       "tier": "llm",
       "envVar": "ANTHROPIC_API_KEY",
@@ -441,7 +455,8 @@
       "perplexity-deep-research",
       "openai-research",
       "gemini-deep",
-      "valyu-research"
+      "valyu-research",
+      "specstream-research"
     ],
     "quick": [
       "gemini-grounded",
@@ -498,6 +513,7 @@
       "openai-research",
       "gemini-deep",
       "valyu-research",
+      "specstream-research",
       "perplexity-sonar-pro",
       "gemini-grounded",
       "grok",
@@ -523,6 +539,7 @@
       "openai-research",
       "gemini-deep",
       "valyu-research",
+      "specstream-research",
       "perplexity-sonar-pro",
       "gemini-grounded",
       "grok",
@@ -544,6 +561,7 @@
       "serpbase-news",
       "tavily",
       "valyu-search",
+      "specstream-search",
       "searchapi-chatgpt",
       "searchapi-gemini",
       "searchapi-google-ai-mode",

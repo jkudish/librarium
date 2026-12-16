@@ -20,8 +20,10 @@ const MODEL_DEFAULTS_AT = '2026-10-11T00:00:00.000Z';
 const RESEARCH_TIERS_AT = '2026-10-11T00:00:00.000Z';
 /** DataForSEO and Cloro collectors. */
 const COLLECTORS_AT = '2026-11-26T00:00:00.000Z';
+/** SpecStream search and research. */
+const SPECSTREAM_AT = '2026-12-16T00:00:00.000Z';
 /** The snapshot review time covers its most recently retrieved definition. */
-const REVIEWED_AT = COLLECTORS_AT;
+const REVIEWED_AT = SPECSTREAM_AT;
 
 interface DefinitionOptions {
   readonly target?: PriceDefinitionInput['effective_target'];
@@ -650,6 +652,43 @@ const DEFINITIONS: readonly PriceDefinitionInput[] = [
     }),
   ),
 
+  // SpecStream: one fixed price per call, matching jkudish/laravel-ai-pricing.
+  // Sources: https://specstream.ai/docs/web-search and
+  // https://specstream.ai/docs/research (accessed 2026-12-16). Search is $5
+  // per 1k at default speed and $1 per 1k fast, for up to 10 results (the
+  // adapter sends no `num`). A report is $0.10 quick, $0.30 standard, $1 deep.
+  ...(
+    [
+      ['default', '5'],
+      ['fast', '1'],
+    ] as const
+  ).map(([speed, perThousandUsd]) =>
+    definition('specstream', 'search', {
+      target: { kind: 'preset', target_id: speed },
+      expected: ['requests'],
+      fixed: { requests: '1' },
+      rates: [rate('requests', perThousandUsd, '1000')],
+      reference: 'official:specstream.ai/docs/web-search',
+      reviewedAt: SPECSTREAM_AT,
+    }),
+  ),
+  ...(
+    [
+      ['quick', '0.1'],
+      ['standard', '0.3'],
+      ['deep', '1'],
+    ] as const
+  ).map(([depth, usd]) =>
+    definition('specstream', 'research', {
+      target: { kind: 'preset', target_id: depth },
+      expected: ['research_requests'],
+      fixed: { research_requests: '1' },
+      rates: [rate('research_requests', usd)],
+      reference: 'official:specstream.ai/docs/research',
+      reviewedAt: SPECSTREAM_AT,
+    }),
+  ),
+
   // Anthropic
   // Source: https://platform.claude.com/docs/en/about-claude/pricing and
   // https://platform.claude.com/docs/en/models/sonnet-5-5/overview (accessed
@@ -716,10 +755,10 @@ export function adapterPricingConditions(identity: {
 export const BUILTIN_PRICING_SNAPSHOT: PricingSnapshotInput =
   validatePricingSnapshot({
     schema_version: 1,
-    version: '2026-11-26.v1',
+    version: '2026-12-16.v1',
     reviewed_at: REVIEWED_AT,
     currency: 'USD',
     fingerprint:
-      'sha256:f730f9d61caeb22c35e0e3ca6ab468f0aacf9b239bf7b0a212378545bd0d3951',
+      'sha256:3830fe0658203e0c28dd2bdef66398aca63bb0a938eb657f3b4d629a2f9126a7',
     definitions: DEFINITIONS,
   });

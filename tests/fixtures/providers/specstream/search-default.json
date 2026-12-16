@@ -1,0 +1,71 @@
+{
+  "data": {
+    "id": "librarium-probe-default-20261216a",
+    "request_id": "librarium-probe-default-20261216a",
+    "query": "Who is the CEO of Stripe?",
+    "kind": "fact",
+    "answer": {
+      "value": "Stripe CEO Patrick Collison",
+      "page": "https://www.htx.com/en-in/news/sam-altman-in-conversation-with-stripe-ceo-the-era-where-ide-08i9Vp1G/",
+      "sources": [
+        "https://www.htx.com/en-in/news/sam-altman-in-conversation-with-stripe-ceo-the-era-where-ide-08i9Vp1G/",
+        "https://www.cnbc.com/2025/02/04/stripe-closes-1point1-billion-bridge-deal-prepares-for-stablecoin-push-.html",
+        "https://en.wikipedia.org/wiki/Patrick_Collison",
+        "https://www.clay.com/dossier/stripe-ceo"
+      ],
+      "seen_at": "2026-12-16T01:47:38+00:00"
+    },
+    "rows": [
+      {
+        "name": "Stripe CEO Patrick Collison",
+        "page": "https://www.htx.com/en-in/news/sam-altman-in-conversation-with-stripe-ceo-the-era-where-ide-08i9Vp1G/",
+        "snippet": "At Stripe's 2026 annual conference, OpenAI CEO Sam Altman joined Stripe CEO Patrick Collison for a fireside chat.A significant shift is the rise of the \"idea person.\" Altman now actively invests in founders with deep product insight but no coding skills, as AI tools enable them to build.",
+        "sources": [0],
+        "probability": 0.986,
+        "fields": {}
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://en.wikipedia.org/wiki/Patrick_Collison",
+        "title": "Patrick Collison - Wikipedia",
+        "site": "en.wikipedia.org",
+        "snippet": "He is the chief executive officer of Stripe, which he co-founded with his younger brother, John, in 2010. A billionaire since 2016, his net worth as of August 2026 is estimated at $17.5 billion.",
+        "cited": true
+      },
+      {
+        "url": "https://www.clay.com/dossier/stripe-ceo",
+        "title": "Who is the CEO of Stripe in 2026? Patrick Collison's Bio | Clay",
+        "site": "clay.com",
+        "snippet": "Patrick Collison is the co-founder and CEO of Stripe, a leading technology company that enables businesses to accept payments and manage their operations online.",
+        "cited": false
+      },
+      {
+        "url": "https://www.htx.com/en-in/news/sam-altman-in-conversation-with-stripe-ceo-the-era-where-ide-08i9Vp1G/",
+        "title": "Sam Altman in Conversation with Stripe CEO: The Era... | HTX Insights",
+        "site": "htx.com",
+        "snippet": "At Stripe's 2026 annual conference, OpenAI CEO Sam Altman joined Stripe CEO Patrick Collison for a fireside chat.A significant shift is the rise of the \"idea person.\" Altman now actively invests in founders with deep product insight but no coding skills, as AI tools enable them to build.",
+        "cited": true
+      },
+      {
+        "url": "https://fortune.com/2026/08/04/stripe-ceo-patrick-collison-double-ivy-league-dropout-now-billonaire-tells-gen-z-no-need-to-rush-school/",
+        "title": "Despite dropping out of MIT to build Stripe, its CEO has... | Fortune",
+        "site": "fortune.com",
+        "snippet": "But Patrick Collison, the billionaire cofounder and CEO of Stripe who dropped out of MIT (not once, but twice), recently told Gen Z they shouldn’t feel pressured to rush that decision.",
+        "cited": true,
+        "published": "2026-08-04"
+      },
+      {
+        "url": "https://www.cnbc.com/2025/02/04/stripe-closes-1point1-billion-bridge-deal-prepares-for-stablecoin-push-.html",
+        "title": "Stripe closes $1.1 billion Bridge deal, prepares for stablecoin push",
+        "site": "cnbc.com",
+        "snippet": "Among the attendees were Stripe CEO Patrick Collison and Bridge co-founder Zach Abrams. The two entrepreneurs had never met. Abrams, whose startup specialized in stablecoin infrastructure, said the session surprised him, as it quickly morphed into a conversation specific to his company.",
+        "cited": false,
+        "published": "2025-02-04",
+        "file_type": "html"
+      }
+    ],
+    "took_ms": 1255,
+    "price_usd": 0.005
+  }
+}
