@@ -382,6 +382,8 @@ export function createLibrarium(input: LibrariumOptions = {}): Librarium {
               'output',
               'processor',
               'priority',
+              'speed',
+              'report_depth',
             ].includes(name),
         ),
       );
@@ -397,6 +399,13 @@ export function createLibrarium(input: LibrariumOptions = {}): Librarium {
         if (options.mode !== undefined) adapterOptions.mode = options.mode;
         if (options.output !== undefined)
           adapterOptions.outputFormats = options.output;
+      }
+      // speed applies to quick (search) and report_depth to deep (research).
+      if (source.id === 'specstream') {
+        if (depth === 'quick' && options.speed !== undefined)
+          adapterOptions.speed = options.speed;
+        if (depth === 'deep' && options.report_depth !== undefined)
+          adapterOptions.depth = options.report_depth;
       }
       providers[configId] = {
         apiKey: key,

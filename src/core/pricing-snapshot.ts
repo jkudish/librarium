@@ -20,6 +20,8 @@ const MODEL_DEFAULTS_AT = '2026-10-11T00:00:00.000Z';
 const RESEARCH_TIERS_AT = '2026-10-11T00:00:00.000Z';
 /** DataForSEO and Cloro collectors. */
 const COLLECTORS_AT = '2026-11-26T00:00:00.000Z';
+/** SpecStream search and research. */
+const SPECSTREAM_AT = '2026-12-16T00:00:00.000Z';
 /** The snapshot review time covers its most recently retrieved definition. */
 const CLORO_ENGINES_AT = '2026-12-18T00:00:00.000Z';
 const REVIEWED_AT = CLORO_ENGINES_AT;
@@ -677,6 +679,43 @@ const DEFINITIONS: readonly PriceDefinitionInput[] = [
     }),
   ),
 
+  // SpecStream: one fixed price per call, matching jkudish/laravel-ai-pricing.
+  // Sources: https://specstream.ai/docs/web-search and
+  // https://specstream.ai/docs/research (accessed 2026-12-16). Search is $5
+  // per 1k at default speed and $1 per 1k fast, for up to 10 results (the
+  // adapter sends no `num`). A report is $0.10 quick, $0.30 standard, $1 deep.
+  ...(
+    [
+      ['default', '5'],
+      ['fast', '1'],
+    ] as const
+  ).map(([speed, perThousandUsd]) =>
+    definition('specstream', 'search', {
+      target: { kind: 'preset', target_id: speed },
+      expected: ['requests'],
+      fixed: { requests: '1' },
+      rates: [rate('requests', perThousandUsd, '1000')],
+      reference: 'official:specstream.ai/docs/web-search',
+      reviewedAt: SPECSTREAM_AT,
+    }),
+  ),
+  ...(
+    [
+      ['quick', '0.1'],
+      ['standard', '0.3'],
+      ['deep', '1'],
+    ] as const
+  ).map(([depth, usd]) =>
+    definition('specstream', 'research', {
+      target: { kind: 'preset', target_id: depth },
+      expected: ['research_requests'],
+      fixed: { research_requests: '1' },
+      rates: [rate('research_requests', usd)],
+      reference: 'official:specstream.ai/docs/research',
+      reviewedAt: SPECSTREAM_AT,
+    }),
+  ),
+
   // Anthropic
   // Source: https://platform.claude.com/docs/en/about-claude/pricing and
   // https://platform.claude.com/docs/en/models/sonnet-5-5/overview (accessed
@@ -747,6 +786,6 @@ export const BUILTIN_PRICING_SNAPSHOT: PricingSnapshotInput =
     reviewed_at: REVIEWED_AT,
     currency: 'USD',
     fingerprint:
-      'sha256:937da742fd58ffca4772fb6f32c3e157919bd92cb03ecf26465967f38704b57c',
+      'sha256:ee2114dfff867db90520a8ae99c547ee82ca29de9763dd6ff52ee21a6e9d7f71',
     definitions: DEFINITIONS,
   });

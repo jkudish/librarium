@@ -1,0 +1,39 @@
+{
+  "data": {
+    "id": "librarium-probe-fast-20261216a",
+    "request_id": "librarium-probe-fast-20261216a",
+    "query": "Who is the CEO of Stripe?",
+    "kind": "list",
+    "answer": null,
+    "rows": [],
+    "sources": [
+      {
+        "url": "https://stripe.com/en-cz/newsroom/news/ceo-patrick-collisons-email-to-stripe-employees",
+        "title": "CEO Patrick Collison's email to Stripe employees",
+        "site": "stripe.com",
+        "snippet": "Earlier today, Stripe CEO Patrick Collison sent the following note to Stripe employees.",
+        "cited": false,
+        "read_at": "2026-05-30"
+      },
+      {
+        "url": "https://thedailyguardian.com/tag/stripe-ceo-patrick-collison/",
+        "title": "Latest Stripe-ceo-patrick-collison News|Top Stripe-ceo-patrick-collison News Headlines Today|Today India news| Breaking Stripe-ceo-patrick-collison News Today|English Stripe-ceo-patrick-collison News Headlines - TheDailyGuardian",
+        "site": "thedailyguardian.com",
+        "snippet": "Friday, October 11, 2024 Delhi, India. • National • World • Politics • Business • Sports • Entertainment • Auto & Tech • Education • Videos • Lifestyle & Health • E-paper + • National • World • Politics • Business • Sports • Auto & Tech • E",
+        "cited": false,
+        "read_at": "2024-10-10"
+      },
+      {
+        "url": "https://www.newarab.com/news/calls-boycott-stripe-after-ceo-posts-israel-propaganda",
+        "title": "Calls to boycott Stripe after CEO posts 'Israel propaganda'",
+        "site": "newarab.com",
+        "snippet": "Tech4Palestine have announced a boycott campaign against financial services company Stripe after accusing its CEO of posting ’Israeli propaganda’",
+        "cited": false,
+        "read_at": "2026-01-27"
+      }
+    ],
+    "took_ms": 174,
+    "price_usd": 0.001,
+    "read_at": "2026-12-16T01:47:40+00:00"
+  }
+}

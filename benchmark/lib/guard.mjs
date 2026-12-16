@@ -23,6 +23,7 @@ export const secretEnvironmentVariables = [
   'SERPBASE_API_KEY',
   'KEENABLE_API_KEY',
   'SERPLY_API_KEY',
+  'SPECSTREAM_API_KEY',
   'TAVILY_API_KEY',
   'VALYU_API_KEY',
   'XAI_API_KEY',

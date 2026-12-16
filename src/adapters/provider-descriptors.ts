@@ -86,6 +86,14 @@ import {
 } from './serpbase-options.js';
 import { SerplyProvider } from './serply.js';
 import { SerplyOptionsSchema } from './serply-options.js';
+import {
+  type SpecStreamResearchOptions,
+  SpecStreamResearchOptionsSchema,
+  type SpecStreamSearchOptions,
+  SpecStreamSearchOptionsSchema,
+} from './specstream-options.js';
+import { SpecStreamResearchProvider } from './specstream-research.js';
+import { SpecStreamSearchProvider } from './specstream-search.js';
 import { TavilyProvider } from './tavily.js';
 import { TavilyResearchProvider } from './tavily-research.js';
 import type {
@@ -484,6 +492,20 @@ const factories: Record<string, ProviderFactory> = {
     ValyuResearchOptionsSchema,
     (context) =>
       new ValyuResearchProvider(context.options satisfies ValyuResearchOptions),
+  ),
+  'specstream-search': typedFactory(
+    SpecStreamSearchOptionsSchema,
+    (context) =>
+      new SpecStreamSearchProvider(
+        context.options satisfies SpecStreamSearchOptions,
+      ),
+  ),
+  'specstream-research': typedFactory(
+    SpecStreamResearchOptionsSchema,
+    (context) =>
+      new SpecStreamResearchProvider(
+        context.options satisfies SpecStreamResearchOptions,
+      ),
   ),
   claude: typedFactory(
     claudeOptions,

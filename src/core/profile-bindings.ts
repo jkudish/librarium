@@ -124,6 +124,16 @@ function validateConfiguredModel(
       'Valyu research presets must be selected with the mode option.',
     );
   }
+  // SpecStream speed and report depth are catalog options, not models.
+  if (
+    adapterId === 'specstream-search' ||
+    adapterId === 'specstream-research'
+  ) {
+    throw new TargetSelectionError(
+      'config_model_not_configurable',
+      'SpecStream tiers must be selected with the speed or report_depth option.',
+    );
+  }
   // You.com research_effort is the priced preset; the adapter sends no model.
   if (adapterId === 'you-research-background') {
     throw new TargetSelectionError(
@@ -413,6 +423,48 @@ function valyuResearchProjection(
   };
 }
 
+/** A configurable preset target set to the exact tier the adapter sends. */
+function presetTarget(
+  profile: ExecutionProfile,
+  targetId: string,
+): ExecutionProfile {
+  return {
+    ...profile,
+    identity: {
+      ...profile.identity,
+      target: {
+        ...profile.identity.target,
+        primary: {
+          model_selection: 'configurable',
+          kind: 'preset',
+          target_id: targetId,
+        },
+      },
+    },
+  };
+}
+
+/** SpecStream fast search never extracts an answer: it is search-only. */
+function specStreamSearchProjection(
+  profile: ExecutionProfile,
+  options: Record<string, unknown>,
+): ExecutionProfile {
+  if (options.speed !== 'fast') return profile;
+  const { grounding_policy: _dropped, ...rest } = profile;
+  return presetTarget({ ...rest, result_kind: 'search_results' }, 'fast');
+}
+
+/** SpecStream report depth is the exact fixed-price tier the adapter sends. */
+function specStreamResearchProjection(
+  profile: ExecutionProfile,
+  options: Record<string, unknown>,
+): ExecutionProfile {
+  return presetTarget(
+    profile,
+    typeof options.depth === 'string' ? options.depth : 'standard',
+  );
+}
+
 /** You.com research_effort is the exact priced tier the adapter sends. */
 function youResearchEffortProjection(
   profile: ExecutionProfile,
@@ -588,6 +640,18 @@ export const BUILTIN_PROFILE_BINDING_SPECS: readonly BindingSpec[] = [
     profile_id: 'research',
     adapter_id: 'valyu-research',
     project: valyuResearchProjection,
+  },
+  {
+    provider_id: 'specstream',
+    profile_id: 'search',
+    adapter_id: 'specstream-search',
+    project: specStreamSearchProjection,
+  },
+  {
+    provider_id: 'specstream',
+    profile_id: 'research',
+    adapter_id: 'specstream-research',
+    project: specStreamResearchProjection,
   },
   {
     provider_id: 'searchapi-chatgpt',

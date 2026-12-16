@@ -25,7 +25,7 @@ describe('built-in provider descriptors', () => {
 
   it('drives registry, catalog, credentials, aliases, and metering', async () => {
     await initializeProviders();
-    expect(BUILTIN_PROVIDER_DESCRIPTORS).toHaveLength(65);
+    expect(BUILTIN_PROVIDER_DESCRIPTORS).toHaveLength(67);
     expect(getAllProviders()).toHaveLength(BUILTIN_PROVIDER_DESCRIPTORS.length);
 
     for (const descriptor of BUILTIN_PROVIDER_DESCRIPTORS) {
@@ -113,6 +113,8 @@ describe('built-in provider descriptors', () => {
       'grok-combined',
       'valyu-search',
       'valyu-research',
+      'specstream-search',
+      'specstream-research',
       'dataforseo-chatgpt',
       'dataforseo-chatgpt-live',
       'dataforseo-gemini',
@@ -645,6 +647,7 @@ describe('built-in provider descriptors', () => {
       'perplexity-sonar-deep': 'remote',
       'perplexity-deep-research': 'remote',
       'valyu-research': 'remote',
+      'specstream-research': 'remote',
       'dataforseo-chatgpt': 'remote',
       'dataforseo-gemini': 'remote',
       'dataforseo-google-ai-mode': 'remote',

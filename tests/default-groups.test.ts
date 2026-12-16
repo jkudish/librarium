@@ -112,9 +112,9 @@ describe('default groups -- visibility expansion', () => {
     }
   });
 
-  it('has eight default groups and all 61 grounded providers', () => {
+  it('has eight default groups and all 63 grounded providers', () => {
     expect(Object.keys(DEFAULT_GROUPS)).toHaveLength(8);
-    expect(DEFAULT_GROUPS.all).toHaveLength(61);
+    expect(DEFAULT_GROUPS.all).toHaveLength(63);
   });
 });
 

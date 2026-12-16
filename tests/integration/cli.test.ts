@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { RunSchema } from '../../src/core/run.js';
+import { SOURCE_CATALOG } from '../../src/core/source-catalog.js';
 
 const cli = resolve(import.meta.dirname, '../../dist/cli.js');
 const home = mkdtempSync(join(tmpdir(), 'librarium-surface-cli-'));
@@ -96,7 +97,9 @@ describe('built Run CLI, offline only', () => {
     expect(result.status, result.stderr).toBe(0);
     expect(RunSchema.parse(JSON.parse(result.stdout)).status).toBe('planned');
     expect(existsSync(runs)).toBe(false);
-    expect(JSON.parse(run(['sources', '--json']).stdout)).toHaveLength(22);
+    expect(JSON.parse(run(['sources', '--json']).stdout)).toHaveLength(
+      SOURCE_CATALOG.length,
+    );
     expect(JSON.parse(run(['setup', '--check']).stdout)).toMatchObject({
       version: 3,
       live: false,

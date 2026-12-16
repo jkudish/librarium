@@ -632,6 +632,8 @@ describe('v1 total request-deadline migration', () => {
       'tavily',
       'valyu-search',
       'valyu-research',
+      'specstream-search',
+      'specstream-research',
       'searchapi-chatgpt',
       'searchapi-gemini',
       'searchapi-google-ai-mode',
@@ -670,7 +672,7 @@ describe('v1 total request-deadline migration', () => {
     expect(
       BUILTIN_PROFILE_BINDING_SPECS.map((spec) => spec.adapter_id),
     ).toEqual(expectedAdapterIds);
-    expect(new Set(expectedAdapterIds).size).toBe(67);
+    expect(new Set(expectedAdapterIds).size).toBe(69);
     const declarations = new Map(
       catalogProfileRefs(BUILTIN_PROVIDER_CATALOG).map(
         ({ entry, declaration }) => [

@@ -57,6 +57,10 @@ export const PROVIDER_CONFORMANCE_EVIDENCE: Readonly<
     evidence: ['tests/adapters/valyu.test.ts'],
     lanes: configurableBackground,
   },
+  'specstream/research': {
+    evidence: ['tests/adapters/specstream.test.ts'],
+    lanes: configurableBackground,
+  },
   'exa/research': {
     evidence: ['tests/research-provider-adapters.test.ts'],
     lanes: configurableBackground,
@@ -163,6 +167,10 @@ export const PROVIDER_CONFORMANCE_EVIDENCE: Readonly<
   },
   'valyu/search': {
     evidence: ['tests/adapters/valyu.test.ts'],
+    lanes: [...base, 'options'],
+  },
+  'specstream/search': {
+    evidence: ['tests/adapters/specstream.test.ts'],
     lanes: [...base, 'options'],
   },
   'dataforseo-chatgpt/standard': {

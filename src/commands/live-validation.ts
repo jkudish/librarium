@@ -147,7 +147,7 @@ const ApprovalSchema = z
     aggregate_budget_microusd: z.string().regex(MICROUSD),
     raw_root: z.string().min(1).max(1_024),
     receipt_root: z.string().min(1).max(1_024),
-    targets: z.array(TargetProtocolSchema).min(1).max(67),
+    targets: z.array(TargetProtocolSchema).min(1).max(69),
   })
   .superRefine((approval, ctx) => {
     if (
