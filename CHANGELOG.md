@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Requires librarium-spec 1.5.0, which must be published with this release: it adds the `specstream` source, and earlier spec versions do not list it.
+
+### Added
+
+- A `specstream` research source. Quick runs SpecStream's Search API (`speed: default` with an extracted answer, or `speed: fast` for ranked results only); deep runs a durable, resumable SpecStream research report (`report_depth: quick`, `standard` or `deep`). When there is an answer, the pages SpecStream cites are `citations` and every page it read is `search_results`; a search without an answer keeps its results as `citations`. It reads `SPECSTREAM_API_KEY`, records the price SpecStream charged as `cost.reported`, and prices each speed and depth in the pricing snapshot so `max_cost` can budget it.
+
 ## [2.1.1] - 2026-12-04
 
 ### Fixed
