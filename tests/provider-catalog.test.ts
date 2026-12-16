@@ -106,6 +106,7 @@ const IMPLEMENTED_MATRIX = [
   ['gemini-deep', 'research'],
   ['parallel', 'research'],
   ['valyu', 'research'],
+  ['specstream', 'research'],
   ['exa', 'research'],
   ['you-research', 'research'],
   ['perplexity-sonar-pro', 'grounded'],
@@ -133,6 +134,7 @@ const IMPLEMENTED_MATRIX = [
   ['parallel', 'turbo'],
   ['parallel', 'search'],
   ['valyu', 'search'],
+  ['specstream', 'search'],
   ['searchapi-chatgpt', 'surface'],
   ['searchapi-gemini', 'surface'],
   ['searchapi-google-ai-mode', 'surface'],
@@ -327,7 +329,9 @@ describe('provider catalog -- declarations', () => {
       }
       const key = refKey(ref.entry.provider_id, declaration.profile_id);
       expect(declaration.features?.remote_cancellation).toBe(
-        key === 'valyu/research' ? true : undefined,
+        ['valyu/research', 'specstream/research'].includes(key)
+          ? true
+          : undefined,
       );
       expect(declaration.features?.json_schema_output).toBe(
         ['exa/research', 'you-research/research'].includes(key)
@@ -997,6 +1001,7 @@ describe('provider catalog -- built-in workflows', () => {
       'gemini-deep/research',
       'parallel/research',
       'valyu/research',
+      'specstream/research',
       'exa/research',
       'you-research/research',
     ]);
@@ -2317,7 +2322,7 @@ describe('provider catalog -- configured target fidelity', () => {
     expect(configurable.filter((key) => existing.includes(key))).toEqual(
       existing,
     );
-    expect(configurable).toHaveLength(18);
+    expect(configurable).toHaveLength(20);
     expect(configurable).toEqual(
       expect.arrayContaining([
         'gemini-grounded/grounded',
@@ -2356,6 +2361,35 @@ describe('provider catalog -- configured target fidelity', () => {
         declared,
       );
     }
+  });
+
+  it('projects SpecStream speed and report depth into exact preset targets', () => {
+    const built = buildProviderCatalog({
+      providerConfigs: enabledConfigs({
+        'specstream-search': { options: { speed: 'fast' } },
+        'specstream-research': { options: { depth: 'deep' } },
+      }),
+      credentials: allCredentials(),
+    });
+    const search = built.get('specstream', 'search')?.profile;
+    expect(search?.identity.target.primary).toEqual({
+      model_selection: 'configurable',
+      kind: 'preset',
+      target_id: 'fast',
+    });
+    // A fast search never extracts an answer: it is search-only.
+    expect(search?.result_kind).toBe('search_results');
+    expect(search?.grounding_policy).toBeUndefined();
+    expect(
+      built.get('specstream', 'research')?.profile.identity.target.primary,
+    ).toEqual({
+      model_selection: 'configurable',
+      kind: 'preset',
+      target_id: 'deep',
+    });
+    const defaults = catalog().get('specstream', 'search')?.profile;
+    expect(defaults?.result_kind).toBe('grounded_answer');
+    expect(defaults?.identity.target.primary.target_id).toBe('default');
   });
 
   it('projects the Valyu research mode into its configurable preset target', () => {

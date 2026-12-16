@@ -172,7 +172,7 @@ describe('registry', () => {
   it('initializeProviders registers all active providers', async () => {
     await initializeProviders();
     const all = getAllProviders();
-    expect(all).toHaveLength(60);
+    expect(all).toHaveLength(62);
 
     const ids = all.map((p) => p.id);
     expect(ids).toContain('perplexity-sonar-deep');
@@ -262,11 +262,12 @@ describe('registry', () => {
       'parallel-research',
       'perplexity-deep-research',
       'perplexity-sonar-deep',
+      'specstream-research',
       'valyu-research',
     ]);
     expect(
       getAllProviders().filter((provider) => provider.execution === 'inline'),
-    ).toHaveLength(46);
+    ).toHaveLength(47);
   });
 
   it('injects credentials into every background built-in', async () => {

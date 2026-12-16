@@ -15,6 +15,10 @@ import {
   SerpBaseSearchOptionsSchema,
 } from '../adapters/serpbase-options.js';
 import {
+  SpecStreamResearchOptionsSchema,
+  SpecStreamSearchOptionsSchema,
+} from '../adapters/specstream-options.js';
+import {
   ValyuResearchOptionsSchema,
   ValyuSearchOptionsSchema,
 } from '../adapters/valyu-options.js';
@@ -712,6 +716,41 @@ export const BUILTIN_PROVIDER_DEFINITIONS = [
       bestFor: 'Long-running cited research across web and specialized data.',
       setupUrl: 'https://platform.valyu.ai',
       order: 111,
+    },
+    metering: { kind: 'native_cost' },
+    capabilities: background(),
+  }),
+  define({
+    id: 'specstream-search',
+    registrationOrder: 37,
+    tier: 'ai-grounded',
+    envVar: 'SPECSTREAM_API_KEY',
+    optionsSchema: SpecStreamSearchOptionsSchema,
+    display: {
+      family: 'SpecStream',
+      name: 'SpecStream Search',
+      description:
+        'Live web search from SpecStream, with an extracted answer at default speed.',
+      bestFor: 'Fact lookups and ranked live web results.',
+      setupUrl: 'https://specstream.ai/workspace/keys',
+      order: 42,
+    },
+    metering: { kind: 'native_cost' },
+    capabilities: inline('always'),
+  }),
+  define({
+    id: 'specstream-research',
+    registrationOrder: 38,
+    tier: 'deep-research',
+    envVar: 'SPECSTREAM_API_KEY',
+    optionsSchema: SpecStreamResearchOptionsSchema,
+    display: {
+      family: 'SpecStream',
+      name: 'SpecStream Research',
+      description: 'Durable SpecStream research reports from the live web.',
+      bestFor: 'Cited fixed-price reports at quick, standard or deep depth.',
+      setupUrl: 'https://specstream.ai/workspace/keys',
+      order: 112,
     },
     metering: { kind: 'native_cost' },
     capabilities: background(),

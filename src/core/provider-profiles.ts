@@ -1463,6 +1463,53 @@ export const BUILTIN_PROVIDER_CATALOG: readonly ProviderCatalogEntry[] = [
       }),
     ],
   },
+  {
+    provider_id: 'specstream',
+    order: 620,
+    aliases: ['specstream-search', 'specstream-research'],
+    display: {
+      family: 'SpecStream',
+      name: 'SpecStream',
+      description:
+        'Live web search and durable research reports from SpecStream.',
+      best_for:
+        'Fact lookups, ranked live results or cited fixed-price reports.',
+      setup_url: 'https://specstream.ai/workspace/keys',
+    },
+    credential: {
+      env_var: 'SPECSTREAM_API_KEY',
+      required: true,
+      auto_enable: true,
+    },
+    profiles: [
+      declare({
+        // speed `default` extracts an answer when it finds one; `fast` is
+        // search-only and resolves to a search_results profile.
+        profile_id: 'search',
+        selection_order: 395,
+        target: configurableTarget('preset', 'default'),
+        result_kind: 'grounded_answer',
+        grounding_policy: 'optional',
+        corpora: ['web'],
+        retrieval_method: 'search_endpoint',
+        operator_id: 'specstream',
+      }),
+      declare({
+        profile_id: 'research',
+        selection_order: 165,
+        target: configurableTarget('preset', 'standard'),
+        result_kind: 'research_report',
+        grounding_policy: 'required',
+        corpora: ['web'],
+        retrieval_method: 'research_agent',
+        operator_id: 'specstream',
+        invocation: 'background',
+        resumability: 'durable',
+        workflows: ['deep'],
+        features: { web_search: 'always', remote_cancellation: true },
+      }),
+    ],
+  },
   ...COLLECTOR_CATALOG_ENTRIES,
 ];
 

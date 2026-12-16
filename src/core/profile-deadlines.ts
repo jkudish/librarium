@@ -39,6 +39,10 @@ const MINUTE_MS = 60_000;
  * recommends client timeouts of 10, 30, 120 and 180 minutes for fast,
  * standard, heavy and max; heavy runs take up to ~90 min and max up to
  * ~180 min.
+ *
+ * SpecStream (https://specstream.ai/docs/research, accessed 2026-12-16)
+ * documents about 1, 4 and 5 minutes for quick, standard and deep reports.
+ * Each gets generous headroom: 10, 20 and 30 minutes.
  */
 const PROFILE_DEFAULT_BACKGROUND_ATTEMPT_DEADLINES_MS: Readonly<
   Record<string, number>
@@ -51,6 +55,9 @@ const PROFILE_DEFAULT_BACKGROUND_ATTEMPT_DEADLINES_MS: Readonly<
   'valyu/research/standard': 30 * MINUTE_MS,
   'valyu/research/heavy': 120 * MINUTE_MS,
   'valyu/research/max': 180 * MINUTE_MS,
+  'specstream/research/quick': 10 * MINUTE_MS,
+  'specstream/research/standard': 20 * MINUTE_MS,
+  'specstream/research/deep': 30 * MINUTE_MS,
 });
 
 function lookup(

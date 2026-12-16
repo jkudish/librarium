@@ -1,0 +1,28 @@
+{
+  "data": {
+    "id": "rr_3086314730dcbf7de33a19d3",
+    "status": "failed",
+    "stage": "writing",
+    "depth": "quick",
+    "input": "Which countries have launched a retail central bank digital currency, and when?",
+    "progress": {
+      "searches": 7,
+      "pages_read": 8,
+      "sources": 8
+    },
+    "created_at": "2026-12-16T01:47:45.399421Z",
+    "started_at": "2026-12-16T01:47:45.615300Z",
+    "completed_at": "2026-12-16T01:48:53.364972Z",
+    "report": null,
+    "usage": {
+      "searches": 7,
+      "pages_read": 8,
+      "charged_usd": 0.0
+    },
+    "metadata": {},
+    "error": {
+      "code": "internal_error",
+      "message": "ModelError"
+    }
+  }
+}
