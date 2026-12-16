@@ -87,6 +87,11 @@ There are 16 research sources: `brave`, `claude`, `exa`, `firecrawl`,
 `gemini`, `google`, `grok`, `jina`, `kagi`, `openai`, `openrouter`,
 `parallel`, `perplexity`, `tavily`, `valyu` and `you`.
 
+Set `MONID_API_KEY` and add `--only monid` to a research command to run a
+quick web search through [Monid](https://docs.monid.ai). The `monid` source
+returns ranked web results and citations from EveryInfra. It requires explicit
+selection.
+
 There are 6 engines: `chatgpt`, `gemini-app`, `google-ai-mode`,
 `google-ai-overview`, `copilot` and `bing-ai-mode`. Engines record what a
 consumer AI product showed, collected through SearchAPI, DataForSEO or Cloro
