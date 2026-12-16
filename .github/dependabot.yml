@@ -23,3 +23,11 @@ updates:
         applies-to: security-updates
         patterns:
           - "*"
+    ignore:
+      # Types track the supported Node floor (>=22.12.0), not the newest Node.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # 1.11.2+ pins miniflare 5.20261208, which needs Node >=22.19 and fails
+      # on the 22.12.0 floor. Lift this when the floor reaches 22.19.
+      - dependency-name: "@cloudflare/vitest-plugin"
+        versions: [">1.11.1"]
