@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Pairs with librarium-spec 1.4.0, which lists the new `bing` source and `meta-ai` engine; earlier spec versions do not, so they stay unavailable.
+Pairs with librarium-spec 1.4.0, which lists the new `bing`, `keenable` and `specstream` sources and `meta-ai` engine; earlier spec versions do not, so they stay unavailable.
 
 ### Added
 
@@ -15,6 +15,7 @@ Pairs with librarium-spec 1.4.0, which lists the new `bing` source and `meta-ai`
 - The `keenable` research source (Keenable Search, `KEENABLE_API_KEY`), quick only. It returns up to 10 results from Keenable's own index with Cards turned off, and reports each call's cost from Keenable's `usage.credits`. It is selectable once librarium-spec 1.4.0 lists it.
 - A Cloro-only `meta-ai` engine: Meta AI's logged-out answer, with `standard` and `live` priority and an optional US `state`.
 - A `bing` research source: Bing's organic results through one synchronous Cloro call, read with `CLORO_API_KEY`.
+- A `specstream` research source. Quick runs SpecStream's Search API (`speed: default` with an extracted answer, or `speed: fast` for ranked results only); deep runs a durable, resumable SpecStream research report (`report_depth: quick`, `standard` or `deep`). When there is an answer, the pages SpecStream cites are `citations` and every page it read is `search_results`; a search without an answer keeps its results as `citations`. It reads `SPECSTREAM_API_KEY`, records the price SpecStream charged as `cost.reported`, and prices each speed and depth in the pricing snapshot so `max_cost` can budget it.
 - Results carry `search_queries` (spec 1.4) when the engine reports the web searches it ran: Meta AI usually does, ChatGPT only for the small share of answers that still include them. The field is absent otherwise.
 - Queued Cloro tasks carry `deliverWithinMinutes` set to the attempt deadline, so Cloro drops, without charging, a task Librarium would no longer use.
 

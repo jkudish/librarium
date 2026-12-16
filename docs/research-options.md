@@ -49,6 +49,7 @@ each source reads the environment variable for the variant it would use:
 | openrouter | `OPENROUTER_API_KEY` |
 | parallel | `PARALLEL_API_KEY` |
 | perplexity | `PERPLEXITY_API_KEY` |
+| specstream | `SPECSTREAM_API_KEY` |
 | tavily | `TAVILY_API_KEY` |
 | valyu | `VALYU_API_KEY` |
 | you | `YOU_COM_API_KEY` |
@@ -100,6 +101,7 @@ the authoritative shared option catalog.
 | openrouter | `quick: grounded` (default) or `chat`, `model` |
 | parallel | `quick: turbo` (default) or `search`; `processor: pro` (default) |
 | perplexity | `quick: sonar-pro` (default), `search`, `agent` (Laravel package only); `deep_effort: medium` (default) or `high` |
+| specstream | `speed: default` (default) or `fast`; `report_depth: standard` (default), `quick` or `deep` |
 | valyu | `mode: standard` (default); `output: ["markdown", "pdf"]` (default) |
 | you | `quick: answer` (default) or `research` |
 
@@ -125,6 +127,15 @@ Parallel processors are `lite`, `base`, `core`, `core2x`, `pro`, `ultra`,
 its own durable deadline. Valyu
 PDF URLs, when returned, are bearer links; evidence must be reviewed before
 sharing. A price hint is an admission estimate, never a reported charge.
+
+SpecStream's quick variant is its Search API: `speed: default` ($5 per 1,000)
+extracts an answer when it finds one, and `speed: fast` ($1 per 1,000) returns
+ranked results only. When a search or report has an answer, the pages
+SpecStream cites become `citations` and every page it read becomes
+`search_results`; a search without an answer keeps its results as `citations`.
+Its deep variant is a research report; `report_depth` picks `quick` ($0.10),
+`standard` ($0.30) or `deep` ($1), each with its own durable deadline. Both
+record the price SpecStream charged as `cost.reported`.
 
 ## Summary source
 
