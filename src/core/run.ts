@@ -28,6 +28,8 @@ export const RunResultSchema = z
       )
       .nullable()
       .optional(),
+    // Since spec 1.5: web search queries the source reported running.
+    search_queries: z.array(z.string().min(1)).nullable().optional(),
     cost: z.strictObject({
       estimated: MoneySchema.nullable(),
       reported: MoneySchema.nullable(),

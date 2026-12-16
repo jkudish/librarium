@@ -655,8 +655,11 @@ describe('v1 total request-deadline migration', () => {
       'cloro-google-ai-overview-live',
       'cloro-bing-ai-mode',
       'cloro-bing-ai-mode-live',
+      'cloro-meta-ai',
+      'cloro-meta-ai-live',
       'cloro-google-search',
       'cloro-google-news',
+      'cloro-bing-search',
       'claude',
       'openai-chat',
       'gemini-chat',
@@ -665,7 +668,7 @@ describe('v1 total request-deadline migration', () => {
     expect(
       BUILTIN_PROFILE_BINDING_SPECS.map((spec) => spec.adapter_id),
     ).toEqual(expectedAdapterIds);
-    expect(new Set(expectedAdapterIds).size).toBe(62);
+    expect(new Set(expectedAdapterIds).size).toBe(65);
     const declarations = new Map(
       catalogProfileRefs(BUILTIN_PROVIDER_CATALOG).map(
         ({ entry, declaration }) => [

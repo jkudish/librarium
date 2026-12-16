@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Pairs with librarium-spec 1.5.0, which lists the new `bing` source and `meta-ai` engine; earlier spec versions do not, so they stay unavailable.
+
+### Added
+
+- A Cloro-only `meta-ai` engine: Meta AI's logged-out answer, with `standard` and `live` priority and an optional US `state`.
+- A `bing` research source: Bing's organic results through one synchronous Cloro call, read with `CLORO_API_KEY`.
+- Results carry `search_queries` (spec 1.5) when the engine reports the web searches it ran: Meta AI usually does, ChatGPT only for the small share of answers that still include them. The field is absent otherwise.
+- Queued Cloro tasks carry `deliverWithinMinutes` set to the attempt deadline, so Cloro drops, without charging, a task Librarium would no longer use.
+
+### Fixed
+
+- A prompt that Bing AI Mode or Meta AI declines (`PROMPT_REFUSED`) now fails as a non-retryable `invalid_request` that says the engine declined it, instead of a generic Cloro rejection.
+- Bing AI Mode `sources` are now citations. Since 11 December 2026 Cloro lists only the pages the answer cites there, not every page Bing read, so results no longer carry them as `search_results`.
+
 ## [2.1.1] - 2026-12-04
 
 ### Fixed

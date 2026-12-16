@@ -394,6 +394,7 @@ function collectorDefinitions(): ProviderDescriptorDefinition[] {
     'google-ai-mode': 'Google AI Mode',
     'google-ai-overview': 'Google AI Overview',
     'bing-ai-mode': 'Bing AI Mode',
+    'meta-ai': 'Meta AI',
     claude: 'Claude',
     perplexity: 'Perplexity',
   };
@@ -459,13 +460,21 @@ function collectorDefinitions(): ProviderDescriptorDefinition[] {
       ]),
       ['cloro-google-search', 'google-search', 'live'],
       ['cloro-google-news', 'google-news', 'live'],
+      ['cloro-meta-ai', 'meta-ai', 'standard'],
+      ['cloro-meta-ai-live', 'meta-ai', 'live'],
+      ['cloro-bing-search', 'bing-search', 'live'],
     ] as [string, CloroSurfaceId, 'standard' | 'live'][]
   ).map(([id, surface, priority], index) => {
-    const search = surface === 'google-search' || surface === 'google-news';
+    const search =
+      surface === 'google-search' ||
+      surface === 'google-news' ||
+      surface === 'bing-search';
     const name = search
       ? surface === 'google-news'
         ? 'Google News'
-        : 'Google Search'
+        : surface === 'bing-search'
+          ? 'Bing Search'
+          : 'Google Search'
       : `${names[surface]} ${priority === 'live' ? 'Live' : 'Standard'}`;
     return define({
       id,
@@ -481,7 +490,7 @@ function collectorDefinitions(): ProviderDescriptorDefinition[] {
           ? `Ranked ${name} results observed by Cloro.`
           : `Cloro-observed ${names[surface]} answer in a logged-out session (${priority} priority).`,
         bestFor: search
-          ? 'Ranked Google sources by country.'
+          ? `Ranked ${surface === 'bing-search' ? 'Bing' : 'Google'} sources by country.`
           : `Comparing the cited answer visible on the ${names[surface]} surface.`,
         setupUrl: 'https://dashboard.cloro.dev',
         order: 230 + index,

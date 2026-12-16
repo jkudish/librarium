@@ -129,6 +129,7 @@ const IMPLEMENTED_MATRIX = [
   ['serpbase', 'news'],
   ['cloro-google', 'search'],
   ['cloro-google', 'news'],
+  ['cloro-bing', 'search'],
   ['tavily', 'search'],
   ['parallel', 'turbo'],
   ['parallel', 'search'],
@@ -154,6 +155,8 @@ const IMPLEMENTED_MATRIX = [
   ['cloro-google-ai-overview', 'live'],
   ['cloro-bing-ai-mode', 'standard'],
   ['cloro-bing-ai-mode', 'live'],
+  ['cloro-meta-ai', 'standard'],
+  ['cloro-meta-ai', 'live'],
   ['claude', 'chat'],
   ['openai-chat', 'chat'],
   ['gemini-chat', 'chat'],
@@ -196,6 +199,8 @@ const COLLECTOR_SURFACE_PROFILES = [
   'cloro-google-ai-overview/live',
   'cloro-bing-ai-mode/standard',
   'cloro-bing-ai-mode/live',
+  'cloro-meta-ai/standard',
+  'cloro-meta-ai/live',
 ];
 
 const API_COMPARISON_BASELINES = [
@@ -1705,6 +1710,7 @@ describe('provider catalog -- explicit and capability selection', () => {
       'serpapi/search',
       'serpbase/search',
       'cloro-google/search',
+      'cloro-bing/search',
       'tavily/search',
       'parallel/turbo',
       'parallel/search',
@@ -1728,7 +1734,7 @@ describe('provider catalog -- explicit and capability selection', () => {
     );
     expect(selected).not.toContain('serpapi/search');
     expect(selected).not.toContain('tavily/search');
-    expect(selected).toHaveLength(11);
+    expect(selected).toHaveLength(12);
   });
 
   it('never selects an unauthenticated profile by capability', () => {
