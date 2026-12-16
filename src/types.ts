@@ -217,7 +217,7 @@ export interface ProviderResult {
   searchResults?: SearchResultItem[];
   /**
    * Web search queries the provider reported running while answering, in
-   * provider order (Run `search_queries`, spec 1.5). Omitted when it did not
+   * provider order (Run `search_queries`, spec 1.4). Omitted when it did not
    * report them.
    */
   searchQueries?: string[];
