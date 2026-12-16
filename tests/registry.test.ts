@@ -172,7 +172,7 @@ describe('registry', () => {
   it('initializeProviders registers all active providers', async () => {
     await initializeProviders();
     const all = getAllProviders();
-    expect(all).toHaveLength(61);
+    expect(all).toHaveLength(62);
 
     const ids = all.map((p) => p.id);
     expect(ids).toContain('perplexity-sonar-deep');
@@ -201,6 +201,7 @@ describe('registry', () => {
     expect(ids).toContain('serpbase-search');
     expect(ids).toContain('serpbase-news');
     expect(ids).toContain('serply-search');
+    expect(ids).toContain('keenable-search');
     expect(ids).toContain('tavily');
     expect(ids).toContain('claude');
     expect(ids).toContain('openai-chat');
@@ -267,7 +268,7 @@ describe('registry', () => {
     ]);
     expect(
       getAllProviders().filter((provider) => provider.execution === 'inline'),
-    ).toHaveLength(47);
+    ).toHaveLength(48);
   });
 
   it('injects credentials into every background built-in', async () => {

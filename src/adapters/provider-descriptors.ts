@@ -53,6 +53,7 @@ import {
 } from './grok-options.js';
 import { JinaSearchProvider } from './jina-search.js';
 import { KagiFastGPTProvider } from './kagi-fastgpt.js';
+import { KeenableSearchProvider } from './keenable.js';
 import { OpenAIChatProvider } from './openai-chat.js';
 import { OpenAIResearchProvider } from './openai-research.js';
 import type { OpenRouterProviderOptions } from './openrouter.js';
@@ -340,6 +341,7 @@ const factories: Record<string, ProviderFactory> = {
   ),
   'brave-search': () => new BraveSearchProvider(),
   'jina-search': () => new JinaSearchProvider(),
+  'keenable-search': () => new KeenableSearchProvider(),
   'firecrawl-search': typedFactory(
     firecrawlSearchOptions,
     (context) =>

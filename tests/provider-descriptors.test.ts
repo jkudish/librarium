@@ -25,7 +25,7 @@ describe('built-in provider descriptors', () => {
 
   it('drives registry, catalog, credentials, aliases, and metering', async () => {
     await initializeProviders();
-    expect(BUILTIN_PROVIDER_DESCRIPTORS).toHaveLength(61);
+    expect(BUILTIN_PROVIDER_DESCRIPTORS).toHaveLength(62);
     expect(getAllProviders()).toHaveLength(BUILTIN_PROVIDER_DESCRIPTORS.length);
 
     for (const descriptor of BUILTIN_PROVIDER_DESCRIPTORS) {
@@ -90,6 +90,7 @@ describe('built-in provider descriptors', () => {
       'perplexity-search',
       'brave-search',
       'jina-search',
+      'keenable-search',
       'firecrawl-search',
       'searchapi',
       'serpapi',

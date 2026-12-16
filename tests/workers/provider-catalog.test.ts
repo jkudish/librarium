@@ -33,10 +33,10 @@ function workerCatalog() {
 describe('provider catalog in workerd', () => {
   it('builds the full catalog without Node APIs', () => {
     const catalog = workerCatalog();
-    expect(catalog.entries).toHaveLength(47);
-    expect(catalog.resolved).toHaveLength(63);
-    expect(catalog.profiles).toHaveLength(63);
-    expect(catalog.workflow('all').members).toHaveLength(63);
+    expect(catalog.entries).toHaveLength(48);
+    expect(catalog.resolved).toHaveLength(64);
+    expect(catalog.profiles).toHaveLength(64);
+    expect(catalog.workflow('all').members).toHaveLength(64);
     expect(catalog.workflow('quick').members).toHaveLength(6);
     expect(catalog.workflow('visibility').members).toHaveLength(8);
     expect(catalog.workflow('deep').members).toHaveLength(8);

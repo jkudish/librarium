@@ -439,6 +439,14 @@
       "envVar": "SERPLY_API_KEY",
       "estimatedCostUsd": null,
       "costConfidence": "unknown"
+    },
+    {
+      "id": "keenable-search",
+      "tier": "raw-search",
+      "envVar": "KEENABLE_API_KEY",
+      "estimatedCostUsd": 0.004,
+      "costConfidence": "estimated",
+      "pricingVersion": "2026-08"
     }
   ],
   "builtInGroups": {
@@ -470,6 +478,7 @@
       "serpbase-search",
       "serpbase-news",
       "serply-search",
+      "keenable-search",
       "cloro-google-search",
       "cloro-google-news",
       "tavily",
@@ -551,6 +560,7 @@
       "serpbase-search",
       "serpbase-news",
       "serply-search",
+      "keenable-search",
       "tavily",
       "valyu-search",
       "searchapi-chatgpt",

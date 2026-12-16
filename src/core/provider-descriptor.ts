@@ -1028,6 +1028,28 @@ export const BUILTIN_PROVIDER_DEFINITIONS = [
     capabilities: inline('always'),
   }),
   define({
+    id: 'keenable-search',
+    registrationOrder: 16.5,
+    tier: 'raw-search',
+    envVar: 'KEENABLE_API_KEY',
+    autoEnable: false,
+    display: {
+      family: 'Keenable',
+      name: 'Keenable Search',
+      description: 'Fast ranked web results from Keenable’s own index.',
+      bestFor: 'Low-latency source discovery from an independent index.',
+      setupUrl: 'https://docs.keenable.ai/api-reference/search',
+      order: 185,
+    },
+    metering: {
+      kind: 'request_priced',
+      defaultPerRequestUsd: 0.004,
+      defaultUnitsPerRequest: 1,
+      unit: 'request',
+    },
+    capabilities: inline('always'),
+  }),
+  define({
     id: 'firecrawl-search',
     registrationOrder: 17,
     tier: 'raw-search',
