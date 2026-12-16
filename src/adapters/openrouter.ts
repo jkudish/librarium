@@ -11,20 +11,9 @@ import { BaseProvider } from './base.js';
 export type OpenRouterProfile = 'grounded' | 'chat';
 export type OpenRouterDataCollection = 'allow' | 'deny';
 export type OpenRouterWebSearchEngine =
-  | 'auto'
-  | 'native'
-  | 'exa'
-  | 'firecrawl'
-  | 'parallel'
-  | 'perplexity';
+  'auto' | 'native' | 'exa' | 'firecrawl' | 'parallel' | 'perplexity';
 export type OpenRouterReasoningEffort =
-  | 'none'
-  | 'minimal'
-  | 'low'
-  | 'medium'
-  | 'high'
-  | 'xhigh'
-  | 'max';
+  'none' | 'minimal' | 'low' | 'medium' | 'high' | 'xhigh' | 'max';
 
 export interface OpenRouterProviderOptions extends BaseProviderOptions {
   model?: string;

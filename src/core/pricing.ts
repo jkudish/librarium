@@ -49,8 +49,7 @@ export const NORMALIZED_BILLABLE_UNITS = [
 ] as const;
 
 export type NormalizedBillableUnit =
-  | (typeof NORMALIZED_BILLABLE_UNITS)[number]
-  | `${string}:${string}`;
+  (typeof NORMALIZED_BILLABLE_UNITS)[number] | `${string}:${string}`;
 export type PricingCompleteness = 'complete' | 'partial' | 'unavailable';
 export type PricingConfidence = 'confirmed' | 'high' | 'medium' | 'unknown';
 export type PricingSourceClass =
@@ -60,9 +59,7 @@ export type PricingSourceClass =
   | 'frozen_reviewed_fallback'
   | 'unknown';
 export type ComputedActualSource =
-  | 'computed_from_tokens'
-  | 'computed_from_request'
-  | 'computed_from_credits';
+  'computed_from_tokens' | 'computed_from_request' | 'computed_from_credits';
 
 export interface PricingConditions {
   readonly account_plan?: string;

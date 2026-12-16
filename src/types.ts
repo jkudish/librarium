@@ -9,19 +9,12 @@ import { INTERNAL_ADAPTER_ID_SET } from './internal-adapter-ids.js';
 
 // Provider tiers
 export type ProviderTier =
-  | 'deep-research'
-  | 'ai-grounded'
-  | 'raw-search'
-  | 'llm';
+  'deep-research' | 'ai-grounded' | 'raw-search' | 'llm';
 export type ProviderSource = 'builtin' | 'npm' | 'script';
 
 // Async task status
 export type AsyncTaskStatus =
-  | 'pending'
-  | 'running'
-  | 'completed'
-  | 'failed'
-  | 'cancelled';
+  'pending' | 'running' | 'completed' | 'failed' | 'cancelled';
 
 // Provider options passed to execute/submit
 export interface ProviderOptions {
@@ -96,10 +89,7 @@ export type MeteringKind =
 //   estimated  — computed from a built-in default pricing snapshot (a guess)
 //   unknown    — no basis to estimate
 export type CostConfidence =
-  | 'reported'
-  | 'configured'
-  | 'estimated'
-  | 'unknown';
+  'reported' | 'configured' | 'estimated' | 'unknown';
 
 // Provenance of an actual (non-estimated) cost figure on normalized output.
 export type ActualCostSource =

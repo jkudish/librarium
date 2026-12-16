@@ -17,13 +17,7 @@ import type {
 import { BackgroundBaseProvider, type BaseProviderOptions } from './base.js';
 
 type ExaEffort =
-  | 'minimal'
-  | 'low'
-  | 'medium'
-  | 'high'
-  | 'xhigh'
-  | 'auto'
-  | 'max';
+  'minimal' | 'low' | 'medium' | 'high' | 'xhigh' | 'auto' | 'max';
 
 export interface ExaResearchProviderOptions extends BaseProviderOptions {
   effort?: ExaEffort;

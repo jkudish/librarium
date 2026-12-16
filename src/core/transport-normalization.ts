@@ -40,11 +40,7 @@ import { sortPreparationDiagnostics } from './research-request.js';
  */
 
 export type TransportSource =
-  | 'library'
-  | 'cli'
-  | 'mcp'
-  | 'configuration'
-  | 'silent_mcp';
+  'library' | 'cli' | 'mcp' | 'configuration' | 'silent_mcp';
 
 /** Injected per-caller context; this module ships no default policy values. */
 export interface CanonicalTransportDefaults {

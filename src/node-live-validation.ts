@@ -326,12 +326,7 @@ export interface CanonicalValidationPins {
 }
 
 export type CanonicalValidationAttemptStatus =
-  | 'submitted'
-  | 'running'
-  | 'succeeded'
-  | 'failed'
-  | 'cancelled'
-  | 'ambiguous';
+  'submitted' | 'running' | 'succeeded' | 'failed' | 'cancelled' | 'ambiguous';
 
 export interface CanonicalValidationAttempt {
   readonly target_key: string;

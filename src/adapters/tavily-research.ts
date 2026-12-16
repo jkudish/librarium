@@ -80,8 +80,7 @@ const TavilyLogs = z.object({
   count: z.number().int().nonnegative(),
 });
 type TavilyTerminal =
-  | z.infer<typeof TavilyCompleted>
-  | z.infer<typeof TavilyFailed>;
+  z.infer<typeof TavilyCompleted> | z.infer<typeof TavilyFailed>;
 
 const URL = 'https://api.tavily.com/research';
 const LOGS_URL = 'https://api.tavily.com/logs';
