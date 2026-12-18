@@ -45,7 +45,8 @@ interface NormalizedResult {
 interface ParsedSuccess {
   data: Record<string, unknown>;
   results: NormalizedResult[];
-  usage: ProviderUsage;
+  /** Absent when SerpBase has not confirmed the charge (`credits_charged: null`). */
+  usage?: ProviderUsage;
 }
 
 const BASE_URL = 'https://api.serpbase.dev/google';
@@ -180,7 +181,7 @@ export class SerpBaseProvider extends BaseProvider {
         content: section.content,
         citations: section.citations,
         durationMs,
-        usage: parsed.usage,
+        ...(parsed.usage && { usage: parsed.usage }),
         providerMeta: {
           ...(text(data.request_id) && {
             'serpbase:request_id': text(data.request_id),
@@ -258,12 +259,17 @@ export class SerpBaseProvider extends BaseProvider {
       return new Error('elapsed_ms must be a finite non-negative number');
     }
     if (
-      typeof data.credits_charged !== 'number' ||
-      !Number.isFinite(data.credits_charged) ||
-      data.credits_charged < 0
+      data.credits_charged !== null &&
+      (typeof data.credits_charged !== 'number' ||
+        !Number.isFinite(data.credits_charged) ||
+        data.credits_charged < 0)
     ) {
-      return new Error('credits_charged must be a non-negative number');
+      return new Error('credits_charged must be a non-negative number or null');
     }
+    const usage: ProviderUsage | undefined =
+      typeof data.credits_charged === 'number'
+        ? { billableUnits: data.credits_charged, unit: 'credit' }
+        : undefined;
     if (data.search_type !== this.kind) {
       return new Error(`search_type must be "${this.kind}"`);
     }
@@ -290,11 +296,7 @@ export class SerpBaseProvider extends BaseProvider {
       }
       results.push(parsed);
     }
-    return {
-      data,
-      results,
-      usage: { billableUnits: data.credits_charged, unit: 'credit' },
-    };
+    return { data, results, ...(usage && { usage }) };
   }
 
   private parseResult(value: unknown): NormalizedResult | Error {

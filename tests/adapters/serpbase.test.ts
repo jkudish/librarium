@@ -593,4 +593,23 @@ describe('SerpBase provider', () => {
       }).actual,
     ).toEqual({ billableUnits: 1, source: 'provider_reported' });
   });
+  it('accepts an unconfirmed charge as a success with unknown cost', async () => {
+    const result = await provider('search', {
+      httpClient: transport({
+        ...success('search', [
+          { rank: 1, title: 'Result', link: 'https://example.test/a' },
+        ]),
+        credits_charged: null,
+      }),
+    }).execute('query', { timeout: 2 });
+
+    expect(result.error).toBeUndefined();
+    expect(result.citations.map((citation) => citation.url)).toEqual([
+      'https://example.test/a',
+    ]);
+    expect(result.usage).toBeUndefined();
+    expect(
+      buildProviderMetering('serpbase-search', undefined, result.usage).actual,
+    ).toBeUndefined();
+  });
 });

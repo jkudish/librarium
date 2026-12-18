@@ -22,6 +22,7 @@ Pairs with librarium-spec 1.4.0, which lists the new `bing` source and `meta-ai`
 
 - A prompt that Bing AI Mode or Meta AI declines (`PROMPT_REFUSED`) now fails as a non-retryable `invalid_request` that says the engine declined it, instead of a generic Cloro rejection.
 - Bing AI Mode `sources` are now citations. Since 11 December 2026 Cloro lists only the pages the answer cites there, not every page Bing read, so results no longer carry them as `search_results`.
+- A successful SerpBase response with `credits_charged: null`, which SerpBase sends when it has not confirmed the charge yet, is now a success with unknown cost instead of a malformed-response failure.
 
 ## [2.1.1] - 2026-12-04
 
