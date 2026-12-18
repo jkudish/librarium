@@ -141,6 +141,10 @@ export const PROVIDER_CONFORMANCE_EVIDENCE: Readonly<
     evidence: ['tests/adapters/serpbase.test.ts'],
     lanes: [...base, 'options'],
   },
+  'keenable/search': {
+    evidence: ['tests/adapters/keenable.test.ts'],
+    lanes: base,
+  },
   'serply/search': {
     evidence: ['tests/adapters/serply.test.ts'],
     lanes: [...base, 'options'],

@@ -549,6 +549,11 @@ export const BUILTIN_PROFILE_BINDING_SPECS: readonly BindingSpec[] = [
     adapter_id: 'jina-search',
   },
   {
+    provider_id: 'keenable',
+    profile_id: 'search',
+    adapter_id: 'keenable-search',
+  },
+  {
     provider_id: 'firecrawl-search',
     profile_id: 'search',
     adapter_id: 'firecrawl-search',

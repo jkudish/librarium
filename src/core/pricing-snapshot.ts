@@ -521,6 +521,15 @@ const DEFINITIONS: readonly PriceDefinitionInput[] = [
     { requests: '1' },
   ),
 
+  // Keenable: $4 per 1,000 searches after the monthly free allowance; each
+  // response reports its own cost in credits. Source: https://docs.keenable.ai/pricing
+  definition('keenable', 'search', {
+    expected: ['requests'],
+    fixed: { requests: '1' },
+    rates: [rate('requests', '4', '1000')],
+    reference: 'official:docs.keenable.ai/pricing',
+  }),
+
   // Serply: one credit per successful uncached request; credit packs are
   // account-priced and Serply reports no usage. Source: https://serply.io/docs
   unavailable(
@@ -731,6 +740,6 @@ export const BUILTIN_PRICING_SNAPSHOT: PricingSnapshotInput =
     reviewed_at: REVIEWED_AT,
     currency: 'USD',
     fingerprint:
-      'sha256:924702084b05b0de1dbe05f992b3f210158f664876acf09cbb24123d7cdccdcb',
+      'sha256:953c2513b8563faeff5ba317e90b50ed165e4d8ba842e8d9d2fc1cfd13670ebd',
     definitions: DEFINITIONS,
   });

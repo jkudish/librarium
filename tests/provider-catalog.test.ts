@@ -122,6 +122,7 @@ const IMPLEMENTED_MATRIX = [
   ['perplexity-search', 'search'],
   ['brave-search', 'search'],
   ['jina-search', 'search'],
+  ['keenable', 'search'],
   ['firecrawl-search', 'search'],
   ['searchapi', 'search'],
   ['serpapi', 'search'],
@@ -1701,6 +1702,7 @@ describe('provider catalog -- explicit and capability selection', () => {
       'perplexity-search/search',
       'brave-search/search',
       'jina-search/search',
+      'keenable/search',
       'firecrawl-search/search',
       'searchapi/search',
       'serpapi/search',
@@ -1730,7 +1732,7 @@ describe('provider catalog -- explicit and capability selection', () => {
     );
     expect(selected).not.toContain('serpapi/search');
     expect(selected).not.toContain('tavily/search');
-    expect(selected).toHaveLength(12);
+    expect(selected).toHaveLength(13);
   });
 
   it('never selects an unauthenticated profile by capability', () => {

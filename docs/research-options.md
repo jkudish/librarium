@@ -43,6 +43,7 @@ each source reads the environment variable for the variant it would use:
 | grok | `XAI_API_KEY` |
 | jina | `JINA_AI_API_KEY` |
 | kagi | `KAGI_API_KEY` |
+| keenable | `KEENABLE_API_KEY` |
 | openai | `OPENAI_API_KEY` |
 | openrouter | `OPENROUTER_API_KEY` |
 | parallel | `PARALLEL_API_KEY` |
@@ -99,8 +100,16 @@ dataforseo`, which asks the same model through DataForSEO's LLM Responses
 Live API with `DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD` instead of the
 provider's own key.
 
-Exa, Jina, Kagi and Tavily have no public source options. Variant mapping stays
-inside the package; users select one flat source name.
+Exa, Jina, Kagi, Keenable and Tavily have no public source options. Variant
+mapping stays inside the package; users select one flat source name.
+
+Keenable searches its own web index and returns up to 10 results. Librarium
+turns off Keenable's Cards (pages Keenable writes itself, whose URLs expire
+after a day), so every citation is a real page. Each response reports its
+cost, which Librarium records as the reported cost. On Keenable's default
+data policy, Keenable logs the query, results, IP address and user agent with
+no fixed retention period
+([data privacy](https://docs.keenable.ai/data-privacy)).
 
 Parallel processors are `lite`, `base`, `core`, `core2x`, `pro`, `ultra`,
 `ultra2x`, `ultra4x`, `ultra8x`. Valyu modes are `fast`, `standard`, `heavy`,
