@@ -68,7 +68,8 @@ DataForSEO and Cloro take `priority: standard` (default, a queued background
 task) or `live` (one synchronous call). DataForSEO needs the `locationCode` and
 `languageCode` options, and Cloro needs an uppercase ISO `country` option such
 as `US`; `chatgpt`, `gemini-app`, `bing-ai-mode` and `meta-ai` also take a US
-`state` such as `TX` (+2 credits). Cloro reports usage in credits, so its
+`state` such as `TX` (+2 credits). Cloro charges the same base credits and
+add-ons for queued and live requests. Cloro reports usage in credits, so its
 `cost.reported` stays `null`. Bing AI Mode and Meta AI decline some prompts,
 Meta AI most English "best X" questions; a declined prompt fails with a
 non-retryable `invalid_request` and Cloro charges nothing. `chatgpt` and

@@ -255,7 +255,7 @@ describe('Cloro live priority', () => {
   it('asks Google for its AI Overview and fails clearly when Google showed none', async () => {
     const { client, calls } = transport(() =>
       response({ success: true, result: { organicResults: [] } }, 200, {
-        'x-credits-charged': '7',
+        'x-credits-charged': '5',
       }),
     );
     const result = await liveProvider(
@@ -270,7 +270,7 @@ describe('Cloro live priority', () => {
       include: { aioverview: { markdown: true } },
     });
     expect(result.error).toContain('no AI Overview');
-    expect(result.usage).toEqual({ billableUnits: 7, unit: 'credit' });
+    expect(result.usage).toEqual({ billableUnits: 5, unit: 'credit' });
   });
 
   it('maps Bing Search organic results to ranked sources in the US', async () => {
@@ -643,7 +643,7 @@ describe('Cloro through the public Run', () => {
           },
         },
         200,
-        { 'x-credits-charged': '6' },
+        { 'x-credits-charged': '4' },
       ),
     );
     const store = new MemoryRunStore();
@@ -675,7 +675,7 @@ describe('Cloro through the public Run', () => {
     });
     expect(run.results[0]).not.toHaveProperty('search_results');
     const stored = JSON.stringify(await store.get(run.id));
-    expect(stored).toContain('"billableUnits":6');
+    expect(stored).toContain('"billableUnits":4');
     expect(stored).not.toContain(KEY);
   });
 

@@ -656,10 +656,10 @@ describe('pricing snapshot validation', () => {
 
   it('pins and verifies the reviewed built-in fingerprint', async () => {
     expect(BUILTIN_PRICING_SNAPSHOT.fingerprint).toBe(
-      'sha256:09d29cc953edf8810143f9e33442248fa0a6cfaa0682bcc5cb68ff4a8275dd7b',
+      'sha256:937da742fd58ffca4772fb6f32c3e157919bd92cb03ecf26465967f38704b57c',
     );
     expect(pricingSnapshotFingerprint(BUILTIN_PRICING_SNAPSHOT)).toBe(
-      'sha256:09d29cc953edf8810143f9e33442248fa0a6cfaa0682bcc5cb68ff4a8275dd7b',
+      'sha256:937da742fd58ffca4772fb6f32c3e157919bd92cb03ecf26465967f38704b57c',
     );
     expect(
       `sha256:${createHash('sha256')

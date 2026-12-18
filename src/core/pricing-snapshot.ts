@@ -21,7 +21,7 @@ const RESEARCH_TIERS_AT = '2026-10-11T00:00:00.000Z';
 /** DataForSEO and Cloro collectors. */
 const COLLECTORS_AT = '2026-11-26T00:00:00.000Z';
 /** The snapshot review time covers its most recently retrieved definition. */
-const CLORO_ENGINES_AT = '2026-12-16T00:00:00.000Z';
+const CLORO_ENGINES_AT = '2026-12-18T00:00:00.000Z';
 const REVIEWED_AT = CLORO_ENGINES_AT;
 
 interface DefinitionOptions {
@@ -83,6 +83,7 @@ function unavailable(
   reason: string,
   reference: string,
   fixed?: PriceDefinitionInput['fixed_quantities'],
+  reviewedAt?: string,
 ): PriceDefinitionInput {
   return definition(providerId, profileId, {
     completeness: 'unavailable',
@@ -91,6 +92,7 @@ function unavailable(
     missing: expected,
     reason,
     reference,
+    ...(reviewedAt && { reviewedAt }),
   });
 }
 
@@ -603,26 +605,26 @@ const DEFINITIONS: readonly PriceDefinitionInput[] = [
     }),
   ),
 
-  // Cloro: credits are plan-priced and are not USD. Async (standard) costs
-  // 2 credits less than sync (live); AI Overview adds 2 to Google Search.
-  // Source: https://cloro.dev/docs/guides/providers (accessed 2026-12-16).
+  // Cloro: credits are plan-priced and are not USD. Queued and live have the
+  // same base cost; the AI Overview profile includes the 2-credit add-on.
+  // Source: https://cloro.com/docs/guides/providers.md (accessed 2026-12-18).
   ...(
     [
       ['cloro-chatgpt', 'standard', '5'],
-      ['cloro-chatgpt', 'live', '7'],
+      ['cloro-chatgpt', 'live', '5'],
       ['cloro-gemini', 'standard', '4'],
-      ['cloro-gemini', 'live', '6'],
+      ['cloro-gemini', 'live', '4'],
       ['cloro-google-ai-mode', 'standard', '4'],
-      ['cloro-google-ai-mode', 'live', '6'],
+      ['cloro-google-ai-mode', 'live', '4'],
       ['cloro-google-ai-overview', 'standard', '5'],
-      ['cloro-google-ai-overview', 'live', '7'],
+      ['cloro-google-ai-overview', 'live', '5'],
       ['cloro-bing-ai-mode', 'standard', '4'],
-      ['cloro-bing-ai-mode', 'live', '6'],
-      ['cloro-google', 'search', '5'],
-      ['cloro-google', 'news', '5'],
+      ['cloro-bing-ai-mode', 'live', '4'],
+      ['cloro-google', 'search', '3'],
+      ['cloro-google', 'news', '3'],
       ['cloro-meta-ai', 'standard', '4'],
-      ['cloro-meta-ai', 'live', '6'],
-      ['cloro-bing', 'search', '5'],
+      ['cloro-meta-ai', 'live', '4'],
+      ['cloro-bing', 'search', '3'],
     ] as const
   ).map(([providerId, profileId, credits]) =>
     unavailable(
@@ -630,8 +632,9 @@ const DEFINITIONS: readonly PriceDefinitionInput[] = [
       profileId,
       ['credits'],
       accountReason,
-      'official:cloro.dev/docs/guides/providers',
+      'official:cloro.com/docs/guides/providers.md',
       { credits },
+      CLORO_ENGINES_AT,
     ),
   ),
 
@@ -740,10 +743,10 @@ export function adapterPricingConditions(identity: {
 export const BUILTIN_PRICING_SNAPSHOT: PricingSnapshotInput =
   validatePricingSnapshot({
     schema_version: 1,
-    version: '2026-12-16.v1',
+    version: '2026-12-18.v1',
     reviewed_at: REVIEWED_AT,
     currency: 'USD',
     fingerprint:
-      'sha256:09d29cc953edf8810143f9e33442248fa0a6cfaa0682bcc5cb68ff4a8275dd7b',
+      'sha256:937da742fd58ffca4772fb6f32c3e157919bd92cb03ecf26465967f38704b57c',
     definitions: DEFINITIONS,
   });
