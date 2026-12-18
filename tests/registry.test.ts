@@ -172,7 +172,7 @@ describe('registry', () => {
   it('initializeProviders registers all active providers', async () => {
     await initializeProviders();
     const all = getAllProviders();
-    expect(all).toHaveLength(62);
+    expect(all).toHaveLength(65);
 
     const ids = all.map((p) => p.id);
     expect(ids).toContain('perplexity-sonar-deep');
@@ -240,6 +240,9 @@ describe('registry', () => {
     expect(ids).toContain('cloro-bing-ai-mode-live');
     expect(ids).toContain('cloro-google-search');
     expect(ids).toContain('cloro-google-news');
+    expect(ids).toContain('cloro-meta-ai');
+    expect(ids).toContain('cloro-meta-ai-live');
+    expect(ids).toContain('cloro-bing-search');
   });
 
   it('marks only providers with a complete task lifecycle as background', async () => {
@@ -256,6 +259,7 @@ describe('registry', () => {
       'cloro-gemini',
       'cloro-google-ai-mode',
       'cloro-google-ai-overview',
+      'cloro-meta-ai',
       'dataforseo-chatgpt',
       'dataforseo-gemini',
       'dataforseo-google-ai-mode',
@@ -268,7 +272,7 @@ describe('registry', () => {
     ]);
     expect(
       getAllProviders().filter((provider) => provider.execution === 'inline'),
-    ).toHaveLength(48);
+    ).toHaveLength(50);
   });
 
   it('injects credentials into every background built-in', async () => {

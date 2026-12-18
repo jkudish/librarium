@@ -603,6 +603,9 @@ export function createLibrarium(input: LibrariumOptions = {}): Librarium {
               published_at: item.publishedAt ?? null,
             })),
         }),
+        ...(output?.searchQueries && {
+          search_queries: [...new Set(output.searchQueries)],
+        }),
         cost: {
           ...result.cost,
           reported:

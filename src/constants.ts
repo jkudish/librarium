@@ -364,6 +364,7 @@ export const DEFAULT_GROUPS: Record<string, string[]> = {
     'keenable-search',
     'cloro-google-search',
     'cloro-google-news',
+    'cloro-bing-search',
     'tavily',
     'valyu-search',
   ],
@@ -461,6 +462,7 @@ export const DEFAULT_GROUPS: Record<string, string[]> = {
     'parallel-turbo',
     'cloro-google-search',
     'cloro-google-news',
+    'cloro-bing-search',
     'dataforseo-chatgpt',
     'dataforseo-chatgpt-live',
     'dataforseo-gemini',
@@ -481,6 +483,8 @@ export const DEFAULT_GROUPS: Record<string, string[]> = {
     'cloro-google-ai-overview-live',
     'cloro-bing-ai-mode',
     'cloro-bing-ai-mode-live',
+    'cloro-meta-ai',
+    'cloro-meta-ai-live',
   ],
 };
 

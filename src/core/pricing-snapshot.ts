@@ -21,7 +21,8 @@ const RESEARCH_TIERS_AT = '2026-10-11T00:00:00.000Z';
 /** DataForSEO and Cloro collectors. */
 const COLLECTORS_AT = '2026-11-26T00:00:00.000Z';
 /** The snapshot review time covers its most recently retrieved definition. */
-const REVIEWED_AT = COLLECTORS_AT;
+const CLORO_ENGINES_AT = '2026-12-16T00:00:00.000Z';
+const REVIEWED_AT = CLORO_ENGINES_AT;
 
 interface DefinitionOptions {
   readonly target?: PriceDefinitionInput['effective_target'];
@@ -604,7 +605,7 @@ const DEFINITIONS: readonly PriceDefinitionInput[] = [
 
   // Cloro: credits are plan-priced and are not USD. Async (standard) costs
   // 2 credits less than sync (live); AI Overview adds 2 to Google Search.
-  // Source: https://cloro.dev/docs/guides/providers (accessed 2026-11-26).
+  // Source: https://cloro.dev/docs/guides/providers (accessed 2026-12-16).
   ...(
     [
       ['cloro-chatgpt', 'standard', '5'],
@@ -619,6 +620,9 @@ const DEFINITIONS: readonly PriceDefinitionInput[] = [
       ['cloro-bing-ai-mode', 'live', '6'],
       ['cloro-google', 'search', '5'],
       ['cloro-google', 'news', '5'],
+      ['cloro-meta-ai', 'standard', '4'],
+      ['cloro-meta-ai', 'live', '6'],
+      ['cloro-bing', 'search', '5'],
     ] as const
   ).map(([providerId, profileId, credits]) =>
     unavailable(
@@ -736,10 +740,10 @@ export function adapterPricingConditions(identity: {
 export const BUILTIN_PRICING_SNAPSHOT: PricingSnapshotInput =
   validatePricingSnapshot({
     schema_version: 1,
-    version: '2026-11-26.v1',
+    version: '2026-12-16.v1',
     reviewed_at: REVIEWED_AT,
     currency: 'USD',
     fingerprint:
-      'sha256:953c2513b8563faeff5ba317e90b50ed165e4d8ba842e8d9d2fc1cfd13670ebd',
+      'sha256:09d29cc953edf8810143f9e33442248fa0a6cfaa0682bcc5cb68ff4a8275dd7b',
     definitions: DEFINITIONS,
   });

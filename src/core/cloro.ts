@@ -24,6 +24,8 @@ export interface CloroSurface {
   readonly kind: CloroKind;
   /** Whether `sources` are the pages read rather than the pages cited. */
   readonly sourcesAreRetrieval?: true;
+  /** Whether the result can carry the engine's own `searchQueries`. */
+  readonly reportsSearchQueries?: true;
 }
 
 export const CLORO_SURFACES = {
@@ -33,6 +35,7 @@ export const CLORO_SURFACES = {
     input: 'prompt',
     kind: 'answer',
     sourcesAreRetrieval: true,
+    reportsSearchQueries: true,
   },
   gemini: {
     path: '/v1/monitor/gemini',
@@ -57,7 +60,13 @@ export const CLORO_SURFACES = {
     taskType: 'BING_AIMODE',
     input: 'prompt',
     kind: 'answer',
-    sourcesAreRetrieval: true,
+  },
+  'meta-ai': {
+    path: '/v1/monitor/meta-ai',
+    taskType: 'META_AI',
+    input: 'prompt',
+    kind: 'answer',
+    reportsSearchQueries: true,
   },
   'google-search': {
     path: '/v1/monitor/google',
@@ -68,6 +77,11 @@ export const CLORO_SURFACES = {
     path: '/v1/monitor/google/news',
     input: 'query',
     kind: 'news',
+  },
+  'bing-search': {
+    path: '/v1/monitor/bing',
+    input: 'query',
+    kind: 'search',
   },
 } as const satisfies Record<string, CloroSurface>;
 export type CloroSurfaceId = keyof typeof CLORO_SURFACES;
@@ -107,6 +121,10 @@ export const CloroOptionsSchemas = {
     .object({ country, state: state.optional() })
     .strict()
     .superRefine(usState),
+  'meta-ai': z
+    .object({ country, state: state.optional() })
+    .strict()
+    .superRefine(usState),
   'google-ai-mode': z
     .object({
       country,
@@ -140,6 +158,8 @@ export const CloroOptionsSchemas = {
       device: googleDevice,
     })
     .strict(),
+  // Like google, the bing research source pins US results.
+  'bing-search': z.object({ country: country.default('US') }).strict(),
 } as const satisfies Record<CloroSurfaceId, z.ZodTypeAny>;
 
 export class CloroError extends Error {
@@ -182,7 +202,13 @@ export function cloroPayload(
   return {
     [spec.input]: query,
     ...options,
-    ...(spec.kind === 'answer' && { include: { markdown: true } }),
+    ...(spec.kind === 'answer' && {
+      include: {
+        markdown: true,
+        // Free. ChatGPT leaves them out of most logged-out answers.
+        ...(surface === 'chatgpt' && { searchQueries: true }),
+      },
+    }),
     ...(spec.kind === 'overview' && {
       include: { aioverview: { markdown: true } },
     }),
@@ -192,6 +218,14 @@ export function cloroPayload(
 /** Map an HTTP failure to a bounded diagnostic and safe message. */
 export function cloroHttpError(status: number, body: unknown): CloroError {
   const code = errorCode(body);
+  // Bing AI Mode and Meta AI decline some prompts on every attempt; Cloro
+  // charges nothing and a retry gets the same refusal.
+  if (code === 'PROMPT_REFUSED')
+    return new CloroError(
+      'invalid_request',
+      'The engine declined to answer this prompt (PROMPT_REFUSED); Cloro charged nothing.',
+      status,
+    );
   const suffix = code ? `, ${code}` : '';
   const kind: ProviderFailureDiagnostic['kind'] =
     status === 400 || status === 422
@@ -297,15 +331,10 @@ export function mapCloroResult(input: {
     throw new CloroError('provider', 'Cloro returned no answer content.');
   const pills = records(answer.citationPills);
   const sources = records(answer.sources);
-  // ChatGPT and Bing list pages they read in `sources`; citations are the
-  // pages the answer links: its pills, and ChatGPT sources linked in the text.
+  // ChatGPT lists pages it read in `sources`; citations are the pages the
+  // answer links: its pills, and the sources linked in the text.
   const cited = spec.sourcesAreRetrieval
-    ? [
-        ...pills,
-        ...sources.filter(
-          (source) => input.surface === 'chatgpt' && source.footnote === false,
-        ),
-      ]
+    ? [...pills, ...sources.filter((source) => source.footnote === false)]
     : [...pills, ...sources];
   const citations: Citation[] = [];
   for (const item of cited) {
@@ -338,11 +367,23 @@ export function mapCloroResult(input: {
       })
     : undefined;
   const model = text(answer.model);
+  // Absent when the engine did not report them (ChatGPT's mobile-web answers
+  // return []: the format carries no stream metadata, so [] is not "none").
+  const searchQueries = spec.reportsSearchQueries
+    ? [
+        ...new Set(
+          (Array.isArray(answer.searchQueries) ? answer.searchQueries : [])
+            .map(text)
+            .filter((query): query is string => !!query),
+        ),
+      ]
+    : [];
   return {
     ...base,
     content,
     citations,
     ...(searchResults && { searchResults }),
+    ...(searchQueries.length > 0 && { searchQueries }),
     ...(model && { model }),
   };
 }

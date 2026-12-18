@@ -25,7 +25,7 @@ describe('built-in provider descriptors', () => {
 
   it('drives registry, catalog, credentials, aliases, and metering', async () => {
     await initializeProviders();
-    expect(BUILTIN_PROVIDER_DESCRIPTORS).toHaveLength(62);
+    expect(BUILTIN_PROVIDER_DESCRIPTORS).toHaveLength(65);
     expect(getAllProviders()).toHaveLength(BUILTIN_PROVIDER_DESCRIPTORS.length);
 
     for (const descriptor of BUILTIN_PROVIDER_DESCRIPTORS) {
@@ -135,6 +135,9 @@ describe('built-in provider descriptors', () => {
       'cloro-bing-ai-mode-live',
       'cloro-google-search',
       'cloro-google-news',
+      'cloro-meta-ai',
+      'cloro-meta-ai-live',
+      'cloro-bing-search',
     ]);
   });
 
@@ -650,6 +653,7 @@ describe('built-in provider descriptors', () => {
       'cloro-google-ai-mode': 'remote',
       'cloro-google-ai-overview': 'remote',
       'cloro-bing-ai-mode': 'remote',
+      'cloro-meta-ai': 'remote',
     });
   });
 

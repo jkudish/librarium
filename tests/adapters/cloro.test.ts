@@ -98,7 +98,7 @@ describe('Cloro live priority', () => {
         prompt: 'AI recruiting tools',
         country: 'US',
         state: 'CA',
-        include: { markdown: true },
+        include: { markdown: true, searchQueries: true },
       },
     });
     expect(result.error).toBeUndefined();
@@ -126,6 +126,109 @@ describe('Cloro live priority', () => {
     expect(result.usage).toEqual({ billableUnits: 7, unit: 'credit' });
     expect(result.usage?.costUsdDecimal).toBeUndefined();
     expect(result.model).toBeUndefined();
+    expect(result.searchQueries).toEqual(['best ai recruiting tools']);
+  });
+
+  it('leaves search queries out when ChatGPT reports none', async () => {
+    // Mobile-web answers return [] because the format has no stream metadata.
+    const { client } = transport(() =>
+      response({
+        success: true,
+        result: { ...chatgptResult, searchQueries: [], mapSearchQueries: [] },
+      }),
+    );
+    const result = await liveProvider(
+      'cloro-chatgpt-live',
+      'chatgpt',
+      client,
+    ).execute('AI recruiting tools', { timeout: 30 });
+    expect(result.error).toBeUndefined();
+    expect(result.searchQueries).toBeUndefined();
+  });
+
+  it('maps Meta AI answers with their search queries and cited sources', async () => {
+    const { client, calls } = transport(() =>
+      response(
+        {
+          success: true,
+          result: {
+            text: 'Plausible is cookie-free.',
+            markdown: 'Plausible is **cookie-free**.',
+            sources: [
+              { position: 1, url: 'https://plausible.io/', label: 'Plausible' },
+            ],
+            citationPills: [
+              {
+                position: 1,
+                citationPillId: 1,
+                url: 'https://matomo.org/gdpr',
+                label: 'Matomo GDPR',
+              },
+            ],
+            searchQueries: [
+              'Plausible vs Matomo GDPR',
+              ' Plausible vs Matomo GDPR ',
+              'Matomo consent',
+            ],
+            searchSteps: ['Comparing Plausible and Matomo'],
+            searchedPages: [
+              { position: 1, url: 'https://example.com/read', label: 'Read' },
+            ],
+          },
+        },
+        200,
+        { 'x-credits-charged': '6' },
+      ),
+    );
+    const result = await liveProvider('cloro-meta-ai-live', 'meta-ai', client, {
+      country: 'US',
+      state: 'TX',
+    }).execute('Plausible or Matomo?', { timeout: 30 });
+    expect(calls[0].url).toBe('https://api.cloro.dev/v1/monitor/meta-ai');
+    expect(calls[0].options.body).toEqual({
+      prompt: 'Plausible or Matomo?',
+      country: 'US',
+      state: 'TX',
+      include: { markdown: true },
+    });
+    expect(result.error).toBeUndefined();
+    expect(result.content).toBe('Plausible is **cookie-free**.');
+    expect(result.citations.map((citation) => citation.url)).toEqual([
+      'https://matomo.org/gdpr',
+      'https://plausible.io/',
+    ]);
+    expect(result.searchResults).toBeUndefined();
+    expect(result.searchQueries).toEqual([
+      'Plausible vs Matomo GDPR',
+      'Matomo consent',
+    ]);
+  });
+
+  it('reports a declined prompt as a non-retryable invalid request', async () => {
+    const { client, calls } = transport(() =>
+      response(
+        {
+          success: false,
+          error: {
+            code: 'PROMPT_REFUSED',
+            message: 'Meta AI did not answer this prompt.',
+          },
+        },
+        422,
+      ),
+    );
+    const result = await liveProvider(
+      'cloro-meta-ai-live',
+      'meta-ai',
+      client,
+    ).execute('best retinol serums', { timeout: 30 });
+    expect(calls).toHaveLength(1);
+    expect(result.failureDiagnostic).toEqual({
+      kind: 'invalid_request',
+      httpStatus: 422,
+    });
+    expect(result.error).toContain('declined');
+    expect(result.error).toContain('PROMPT_REFUSED');
   });
 
   it('treats Gemini and AI Mode sources as cited pages without a retrieval set', async () => {
@@ -168,6 +271,47 @@ describe('Cloro live priority', () => {
     });
     expect(result.error).toContain('no AI Overview');
     expect(result.usage).toEqual({ billableUnits: 7, unit: 'credit' });
+  });
+
+  it('maps Bing Search organic results to ranked sources in the US', async () => {
+    const { client, calls } = transport(() =>
+      response({
+        success: true,
+        result: {
+          organicResults: [
+            {
+              position: 1,
+              title: 'Privacy-First Web Analytics',
+              link: 'https://clearanalytics.eu/',
+              snippet: 'Cookie-free and GDPR compliant.',
+              siteName: 'clearanalytics.eu',
+            },
+          ],
+          ads: [{ title: 'Ad', link: 'https://ads.example.com/' }],
+        },
+      }),
+    );
+    const result = await liveProvider(
+      'cloro-bing-search',
+      'bing-search',
+      client,
+      {},
+    ).execute('privacy-first analytics', { timeout: 30 });
+    expect(calls[0].url).toBe('https://api.cloro.dev/v1/monitor/bing');
+    expect(calls[0].options.body).toEqual({
+      query: 'privacy-first analytics',
+      country: 'US',
+    });
+    expect(result.tier).toBe('raw-search');
+    expect(result.citations).toEqual([
+      {
+        url: 'https://clearanalytics.eu/',
+        title: 'Privacy-First Web Analytics',
+        provider: 'cloro-bing-search',
+        sourceKind: 'web_page',
+        snippet: 'Cookie-free and GDPR compliant.',
+      },
+    ]);
   });
 
   it('maps Google Search and News results to ranked sources', async () => {
@@ -345,6 +489,8 @@ describe('Cloro standard priority', () => {
         body: {
           taskType: 'CHATGPT',
           idempotencyKey: 'librarium-attempt-1',
+          // 30 seconds left rounds up to Cloro's minimum of one minute.
+          deliverWithinMinutes: 1,
           payload: {
             prompt: 'AI recruiting tools',
             country: 'US',
@@ -365,6 +511,22 @@ describe('Cloro standard priority', () => {
     expect(calls.at(-1)?.url).toBe(
       `https://api.cloro.dev/v1/async/task/${TASK_ID}`,
     );
+  });
+
+  it('asks Cloro to drop a queued task once the attempt deadline has passed', async () => {
+    const { client, calls } = transport(() =>
+      response({ success: true, ...task('QUEUED') }),
+    );
+    const provider = taskProvider(client);
+    for (const timeout of [121, 2 * 24 * 60 * 60])
+      await provider.submit('q', { timeout, submissionId: `t-${timeout}` });
+    expect(
+      calls.map(
+        (call) =>
+          (call.options.body as { deliverWithinMinutes: number })
+            .deliverWithinMinutes,
+      ),
+    ).toEqual([3, 1_440]);
   });
 
   it('adopts the existing task when its idempotency key was already used', async () => {
@@ -401,13 +563,13 @@ describe('Cloro standard priority', () => {
     expect(calls).toHaveLength(1);
   });
 
-  it('reports a failed task with its credit code', async () => {
+  it.each([
+    ['INSUFFICIENT_CREDITS', 'billing'],
+    ['PROMPT_REFUSED', 'invalid_request'],
+    ['DELIVERY_DEADLINE_EXCEEDED', 'timeout'],
+  ])('reports a task that failed with %s as %s', async (code, kind) => {
     const { client } = transport(() =>
-      response(
-        task('FAILED', {
-          response: { error: { code: 'INSUFFICIENT_CREDITS' } },
-        }),
-      ),
+      response(task('FAILED', { response: { error: { code } } })),
     );
     const polled = await taskProvider(client).poll({
       provider: 'cloro-chatgpt',
@@ -418,8 +580,9 @@ describe('Cloro standard priority', () => {
     });
     expect(polled).toMatchObject({
       status: 'failed',
-      failureDiagnostic: { kind: 'billing' },
+      failureDiagnostic: { kind },
     });
+    expect(polled.message).toContain(code);
   });
 
   it('expires a task after Cloro deletes it, without asking again after 24 hours', async () => {
@@ -473,6 +636,7 @@ describe('Cloro through the public Run', () => {
               { url: 'https://example.com/read', label: 'Read' },
               { url: 'https://example.com/read', label: 'Read again' },
             ],
+            searchQueries: ['ignored for bing'],
             citationPills: [
               { url: 'https://example.com/cited', label: 'Cited' },
             ],
@@ -502,20 +666,76 @@ describe('Cloro through the public Run', () => {
       status: 'done',
       observation: 'surface',
       answer: 'Bing answer',
-      citations: [{ url: 'https://example.com/cited', title: 'Cited' }],
-      search_results: [
-        {
-          url: 'https://example.com/read',
-          title: 'Read',
-          snippet: null,
-          published_at: null,
-        },
+      // Since 2026-12-11 Bing lists only the pages its answer cites.
+      citations: [
+        { url: 'https://example.com/cited', title: 'Cited' },
+        { url: 'https://example.com/read', title: 'Read' },
       ],
       cost: { reported: null },
     });
+    expect(run.results[0]).not.toHaveProperty('search_results');
     const stored = JSON.stringify(await store.get(run.id));
     expect(stored).toContain('"billableUnits":6');
     expect(stored).not.toContain(KEY);
+  });
+
+  it('runs the meta-ai engine and the bing source, keeping search queries on the Run', async () => {
+    const { client, calls } = transport((call) =>
+      call.url.endsWith('/v1/monitor/meta-ai')
+        ? response({
+            success: true,
+            result: {
+              text: 'Meta answer',
+              citationPills: [
+                { url: 'https://example.com/meta', label: 'Meta source' },
+              ],
+              searchQueries: ['q one', 'q two', 'q one'],
+            },
+          })
+        : response({
+            success: true,
+            result: {
+              organicResults: [
+                { title: 'Bing hit', link: 'https://example.com/bing' },
+              ],
+            },
+          }),
+    );
+    const run = await createLibrarium({
+      store: new MemoryRunStore(),
+      env,
+      httpClient: client,
+      config: {
+        version: 3,
+        sources: { bing: {} },
+        engines: {
+          collector: 'cloro',
+          priority: 'live',
+          options: { country: 'US' },
+        },
+      },
+    }).research('q', { only: ['bing', 'meta-ai'] });
+    expect(calls.map((call) => call.url).sort()).toEqual([
+      'https://api.cloro.dev/v1/monitor/bing',
+      'https://api.cloro.dev/v1/monitor/meta-ai',
+    ]);
+    const bySource = Object.fromEntries(
+      run.results.map((result) => [result.source, result]),
+    );
+    expect(bySource['meta-ai']).toMatchObject({
+      status: 'done',
+      observation: 'surface',
+      answer: 'Meta answer',
+      search_queries: ['q one', 'q two'],
+      provenance: { collector: 'cloro' },
+    });
+    expect(bySource.bing).toMatchObject({
+      status: 'done',
+      observation: 'api',
+      answer: null,
+      citations: [{ url: 'https://example.com/bing', title: 'Bing hit' }],
+    });
+    expect(bySource.bing).not.toHaveProperty('search_queries');
   });
 
   it('skips bing-ai-mode as no_collector under a collector that cannot observe it', async () => {

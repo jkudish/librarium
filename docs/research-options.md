@@ -34,6 +34,7 @@ each source reads the environment variable for the variant it would use:
 
 | Source | Environment variable |
 | --- | --- |
+| bing | `CLORO_API_KEY` |
 | brave | `BRAVE_ANSWERS_API_KEY`; `BRAVE_API_KEY` with `results: search` |
 | claude | `ANTHROPIC_API_KEY` |
 | exa | `EXA_API_KEY` |
@@ -59,14 +60,20 @@ reads its own environment variables:
 
 | Collector | Engines | Environment variable |
 | --- | --- | --- |
-| `searchapi` (default) | all but `bing-ai-mode` | `SEARCHAPI_API_KEY` |
+| `searchapi` (default) | all but `bing-ai-mode` and `meta-ai` | `SEARCHAPI_API_KEY` |
 | `dataforseo` | `chatgpt`, `gemini-app`, `google-ai-mode` | `DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD` |
-| `cloro` | `chatgpt`, `gemini-app`, `google-ai-mode`, `google-ai-overview`, `bing-ai-mode` | `CLORO_API_KEY` |
+| `cloro` | `chatgpt`, `gemini-app`, `google-ai-mode`, `google-ai-overview`, `bing-ai-mode`, `meta-ai` | `CLORO_API_KEY` |
 
 DataForSEO and Cloro take `priority: standard` (default, a queued background
 task) or `live` (one synchronous call). DataForSEO needs the `locationCode` and
 `languageCode` options, and Cloro needs an uppercase ISO `country` option such
-as `US`. Cloro reports usage in credits, so its `cost.reported` stays `null`.
+as `US`; `chatgpt`, `gemini-app`, `bing-ai-mode` and `meta-ai` also take a US
+`state` such as `TX` (+2 credits). Cloro reports usage in credits, so its
+`cost.reported` stays `null`. Bing AI Mode and Meta AI decline some prompts,
+Meta AI most English "best X" questions; a declined prompt fails with a
+non-retryable `invalid_request` and Cloro charges nothing. `chatgpt` and
+`meta-ai` results carry `search_queries`, the web searches the engine reported
+running, when Cloro returns them; ChatGPT leaves them out of most answers.
 Cloro deletes queued results 24 hours after submission; a Run resumed later
 fails with `provider_result_expired`. The shared catalog also lists a Firecrawl
 collector; only the Laravel package implements it, and this package skips

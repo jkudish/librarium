@@ -436,7 +436,9 @@ const factories: Record<string, ProviderFactory> = {
               context.options ?? {},
             ) as Record<string, unknown>,
           });
-        return surface === 'google-search' || surface === 'google-news'
+        return surface === 'google-search' ||
+          surface === 'google-news' ||
+          surface === 'bing-search'
           ? [
               [
                 `cloro-${surface}`,

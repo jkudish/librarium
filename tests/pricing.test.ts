@@ -112,7 +112,7 @@ describe('pricing snapshot validation', () => {
     ].sort();
 
     expect(priced).toEqual(bound);
-    expect(priced).toHaveLength(64);
+    expect(priced).toHaveLength(67);
     expect(priced).not.toContain('searchapi-perplexity/surface');
     // Only tiered research profiles have more than one definition: one per
     // You.com effort, Parallel processor, or Valyu mode.
@@ -656,10 +656,10 @@ describe('pricing snapshot validation', () => {
 
   it('pins and verifies the reviewed built-in fingerprint', async () => {
     expect(BUILTIN_PRICING_SNAPSHOT.fingerprint).toBe(
-      'sha256:953c2513b8563faeff5ba317e90b50ed165e4d8ba842e8d9d2fc1cfd13670ebd',
+      'sha256:09d29cc953edf8810143f9e33442248fa0a6cfaa0682bcc5cb68ff4a8275dd7b',
     );
     expect(pricingSnapshotFingerprint(BUILTIN_PRICING_SNAPSHOT)).toBe(
-      'sha256:953c2513b8563faeff5ba317e90b50ed165e4d8ba842e8d9d2fc1cfd13670ebd',
+      'sha256:09d29cc953edf8810143f9e33442248fa0a6cfaa0682bcc5cb68ff4a8275dd7b',
     );
     expect(
       `sha256:${createHash('sha256')

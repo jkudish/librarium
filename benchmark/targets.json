@@ -441,12 +441,34 @@
       "costConfidence": "unknown"
     },
     {
+      "id": "cloro-meta-ai",
+      "tier": "ai-grounded",
+      "envVar": "CLORO_API_KEY",
+      "estimatedCostUsd": null,
+      "costConfidence": "unknown"
+    },
+    {
       "id": "keenable-search",
       "tier": "raw-search",
       "envVar": "KEENABLE_API_KEY",
       "estimatedCostUsd": 0.004,
       "costConfidence": "estimated",
       "pricingVersion": "2026-08"
+
+    },
+    {
+      "id": "cloro-meta-ai-live",
+      "tier": "ai-grounded",
+      "envVar": "CLORO_API_KEY",
+      "estimatedCostUsd": null,
+      "costConfidence": "unknown"
+    },
+    {
+      "id": "cloro-bing-search",
+      "tier": "raw-search",
+      "envVar": "CLORO_API_KEY",
+      "estimatedCostUsd": null,
+      "costConfidence": "unknown"
     }
   ],
   "builtInGroups": {
@@ -481,6 +503,7 @@
       "keenable-search",
       "cloro-google-search",
       "cloro-google-news",
+      "cloro-bing-search",
       "tavily",
       "valyu-search"
     ],
@@ -572,6 +595,7 @@
       "parallel-turbo",
       "cloro-google-search",
       "cloro-google-news",
+      "cloro-bing-search",
       "dataforseo-chatgpt",
       "dataforseo-chatgpt-live",
       "dataforseo-gemini",
@@ -591,7 +615,9 @@
       "cloro-google-ai-overview",
       "cloro-google-ai-overview-live",
       "cloro-bing-ai-mode",
-      "cloro-bing-ai-mode-live"
+      "cloro-bing-ai-mode-live",
+      "cloro-meta-ai",
+      "cloro-meta-ai-live"
     ]
   },
   "candidateGroups": {
