@@ -154,6 +154,7 @@ const IMPLEMENTED_MATRIX = [
   ['cloro-google-ai-overview', 'live'],
   ['cloro-bing-ai-mode', 'standard'],
   ['cloro-bing-ai-mode', 'live'],
+  ['serpbase-google-ai-mode', 'surface'],
   ['claude', 'chat'],
   ['openai-chat', 'chat'],
   ['gemini-chat', 'chat'],
@@ -178,7 +179,7 @@ const SURFACE_PROFILES = [
   'searchapi-google-ai-overview/surface',
 ];
 
-/** DataForSEO and Cloro observe the same surfaces through their own collectors. */
+/** DataForSEO, Cloro and SerpBase observe surfaces through their own collectors. */
 const COLLECTOR_SURFACE_PROFILES = [
   'dataforseo-chatgpt/standard',
   'dataforseo-chatgpt/live',
@@ -196,6 +197,7 @@ const COLLECTOR_SURFACE_PROFILES = [
   'cloro-google-ai-overview/live',
   'cloro-bing-ai-mode/standard',
   'cloro-bing-ai-mode/live',
+  'serpbase-google-ai-mode/surface',
 ];
 
 const API_COMPARISON_BASELINES = [
@@ -1118,16 +1120,14 @@ describe('provider catalog -- surface versus API proxy semantics', () => {
     }
   });
 
-  it('models DataForSEO and Cloro surfaces as collected snapshots', () => {
+  it('models DataForSEO, Cloro and SerpBase surfaces as collected snapshots', () => {
     for (const key of COLLECTOR_SURFACE_PROFILES) {
       const [providerId, profileId] = key.split('/');
       const profile = built.get(providerId ?? '', profileId ?? '')?.profile;
       expect(profile?.result_kind, key).toBe('surface_observation');
       expect(profile?.observation_mode, key).toBe('surface_snapshot');
       expect(profile?.access_mode, key).toBe('collected');
-      expect(profile?.collector_id, key).toBe(
-        providerId?.startsWith('cloro-') ? 'cloro' : 'dataforseo',
-      );
+      expect(profile?.collector_id, key).toBe(providerId?.split('-')[0]);
       expect(profile?.surface_id, key).toBeDefined();
     }
   });

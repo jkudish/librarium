@@ -61,11 +61,14 @@ reads its own environment variables:
 | `searchapi` (default) | all but `bing-ai-mode` | `SEARCHAPI_API_KEY` |
 | `dataforseo` | `chatgpt`, `gemini-app`, `google-ai-mode` | `DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD` |
 | `cloro` | `chatgpt`, `gemini-app`, `google-ai-mode`, `google-ai-overview`, `bing-ai-mode` | `CLORO_API_KEY` |
+| `serpbase` | `google-ai-mode` | `SERPBASE_API_KEY` |
 
 DataForSEO and Cloro take `priority: standard` (default, a queued background
 task) or `live` (one synchronous call). DataForSEO needs the `locationCode` and
 `languageCode` options, and Cloro needs an uppercase ISO `country` option such
 as `US`. Cloro reports usage in credits, so its `cost.reported` stays `null`.
+SerpBase makes one synchronous call with no `priority` and takes optional
+`gl` and `hl` options; it also reports credits, so `cost.reported` stays `null`.
 Cloro deletes queued results 24 hours after submission; a Run resumed later
 fails with `provider_result_expired`. The shared catalog also lists a Firecrawl
 collector; only the Laravel package implements it, and this package skips

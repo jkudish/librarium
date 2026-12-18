@@ -14,14 +14,19 @@ import type {
 } from '../types.js';
 import { BaseProvider, type BaseProviderOptions } from './base.js';
 import {
+  type SerpBaseAiModeOptions,
+  SerpBaseAiModeOptionsSchema,
   type SerpBaseNewsOptions,
   SerpBaseNewsOptionsSchema,
   type SerpBaseSearchOptions,
   SerpBaseSearchOptionsSchema,
 } from './serpbase-options.js';
 
-type SerpBaseKind = 'search' | 'news';
-type SerpBaseAdapterId = 'serpbase-search' | 'serpbase-news';
+type SerpBaseKind = 'search' | 'news' | 'ai_mode';
+type SerpBaseAdapterId =
+  'serpbase-search' | 'serpbase-news' | 'serpbase-google-ai-mode';
+type SerpBaseOptions =
+  SerpBaseSearchOptions | SerpBaseNewsOptions | SerpBaseAiModeOptions;
 
 interface SerpBaseProviderOptions extends BaseProviderOptions {
   creditUsd?: unknown;
@@ -45,7 +50,10 @@ interface NormalizedResult {
 interface ParsedSuccess {
   data: Record<string, unknown>;
   results: NormalizedResult[];
-  usage: ProviderUsage;
+  /** Google AI Mode only: the answer and the pages it cites. */
+  answer?: { content: string; citations: Citation[] };
+  /** Absent when SerpBase has not confirmed the charge (`credits_charged: null`). */
+  usage?: ProviderUsage;
 }
 
 const BASE_URL = 'https://api.serpbase.dev/google';
@@ -63,7 +71,7 @@ const SENSITIVE_RICH_KEY =
 const PROTOTYPE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
 /**
- * SerpBase Google Search/News provider.
+ * SerpBase Google Search, Google News and Google AI Mode provider.
  *
  * The public rich-result docs name several modules but do not publish nested
  * schemas for featured snippets, top stories, or the knowledge graph. Those
@@ -72,7 +80,7 @@ const PROTOTYPE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
  */
 export class SerpBaseProvider extends BaseProvider {
   readonly id: SerpBaseAdapterId;
-  readonly tier: ProviderTier = 'raw-search';
+  readonly tier: ProviderTier;
   private readonly kind: SerpBaseKind;
   private readonly configuredOptions: Record<string, unknown>;
 
@@ -86,7 +94,13 @@ export class SerpBaseProvider extends BaseProvider {
     } = options;
     super({ apiKey, credentials, httpClient, httpStreamClient });
     this.kind = kind;
-    this.id = kind === 'search' ? 'serpbase-search' : 'serpbase-news';
+    this.id =
+      kind === 'ai_mode'
+        ? 'serpbase-google-ai-mode'
+        : kind === 'search'
+          ? 'serpbase-search'
+          : 'serpbase-news';
+    this.tier = kind === 'ai_mode' ? 'ai-grounded' : 'raw-search';
     this.configuredOptions = configuredOptions;
   }
 
@@ -173,20 +187,22 @@ export class SerpBaseProvider extends BaseProvider {
         );
       }
 
-      const section = this.render(parsed.data, parsed.results, configured.data);
+      const section =
+        parsed.answer ??
+        this.render(parsed.data, parsed.results, configured.data);
       return {
         provider: this.id,
         tier: this.tier,
         content: section.content,
         citations: section.citations,
         durationMs,
-        usage: parsed.usage,
+        ...(parsed.usage && { usage: parsed.usage }),
         providerMeta: {
           ...(text(data.request_id) && {
             'serpbase:request_id': text(data.request_id),
           }),
           'serpbase:search_type': this.kind,
-          'serpbase:page': data.page,
+          ...(this.kind !== 'ai_mode' && { 'serpbase:page': data.page }),
         },
       };
     } catch (error) {
@@ -210,7 +226,7 @@ export class SerpBaseProvider extends BaseProvider {
   }
 
   async test(): Promise<{ ok: boolean; error?: string }> {
-    // Both endpoints are billable. Credential resolution is the only safe
+    // Every endpoint is billable. Credential resolution is the only safe
     // health check until the caller explicitly authorizes a paid query.
     try {
       this.getApiKey();
@@ -221,20 +237,23 @@ export class SerpBaseProvider extends BaseProvider {
   }
 
   private optionsSchema() {
-    return this.kind === 'search'
-      ? SerpBaseSearchOptionsSchema
-      : SerpBaseNewsOptionsSchema;
+    return this.kind === 'ai_mode'
+      ? SerpBaseAiModeOptionsSchema
+      : this.kind === 'search'
+        ? SerpBaseSearchOptionsSchema
+        : SerpBaseNewsOptionsSchema;
   }
 
   private requestBody(
     query: string,
-    options: SerpBaseSearchOptions | SerpBaseNewsOptions,
+    options: SerpBaseOptions,
   ): Record<string, unknown> {
     return {
       q: query,
       ...(options.hl && { hl: options.hl }),
       ...(options.gl && { gl: options.gl }),
-      ...(options.page !== undefined && { page: options.page }),
+      ...('page' in options &&
+        options.page !== undefined && { page: options.page }),
       ...(this.kind === 'search' && 'device' in options && options.device
         ? { device: options.device }
         : {}),
@@ -257,12 +276,25 @@ export class SerpBaseProvider extends BaseProvider {
     ) {
       return new Error('elapsed_ms must be a finite non-negative number');
     }
+    // null means SerpBase has not confirmed the charge yet: the search still
+    // succeeded, and its cost stays unknown.
     if (
-      typeof data.credits_charged !== 'number' ||
-      !Number.isFinite(data.credits_charged) ||
-      data.credits_charged < 0
+      data.credits_charged !== null &&
+      (typeof data.credits_charged !== 'number' ||
+        !Number.isFinite(data.credits_charged) ||
+        data.credits_charged < 0)
     ) {
-      return new Error('credits_charged must be a non-negative number');
+      return new Error('credits_charged must be a non-negative number or null');
+    }
+    const usage: ProviderUsage | undefined =
+      typeof data.credits_charged === 'number'
+        ? { billableUnits: data.credits_charged, unit: 'credit' }
+        : undefined;
+    if (this.kind === 'ai_mode') {
+      const answer = this.parseAiMode(data.ai_mode);
+      return answer instanceof Error
+        ? answer
+        : { data, results: [], answer, ...(usage && { usage }) };
     }
     if (data.search_type !== this.kind) {
       return new Error(`search_type must be "${this.kind}"`);
@@ -290,11 +322,46 @@ export class SerpBaseProvider extends BaseProvider {
       }
       results.push(parsed);
     }
-    return {
-      data,
-      results,
-      usage: { billableUnits: data.credits_charged, unit: 'credit' },
-    };
+    return { data, results, ...(usage && { usage }) };
+  }
+
+  /**
+   * AI Mode returns the answer as `markdown` and plain `text`, and the pages it
+   * cites in `sources[]` with their own URLs (not Google redirects). A short
+   * answer may cite nothing; a source without a safe link is dropped.
+   */
+  private parseAiMode(
+    value: unknown,
+  ): { content: string; citations: Citation[] } | Error {
+    const answer = record(value);
+    if (!answer) return new Error('ai_mode must be an object');
+    const content = [answer.markdown, answer.text]
+      .map((candidate) =>
+        typeof candidate === 'string'
+          ? stripControlCharacters(candidate).trim()
+          : '',
+      )
+      .find(Boolean);
+    if (!content) return new Error('ai_mode has no answer text');
+    if (answer.sources !== undefined && !Array.isArray(answer.sources)) {
+      return new Error('ai_mode.sources must be an array when present');
+    }
+    const citations: Citation[] = [];
+    for (const item of answer.sources ?? []) {
+      const source = record(item);
+      const url = safeHttpUrl(source?.link);
+      if (!source || !url) continue;
+      const publisher = optionalText(source, 'title');
+      citations.push({
+        url,
+        title: optionalText(source, 'page_title') ?? publisher,
+        snippet: optionalText(source, 'snippet'),
+        provider: this.id,
+        sourceKind: 'web_page',
+        ...(publisher && { publisher }),
+      });
+    }
+    return { content, citations: deduplicateCitations(citations) };
   }
 
   private parseResult(value: unknown): NormalizedResult | Error {
@@ -328,7 +395,7 @@ export class SerpBaseProvider extends BaseProvider {
   private render(
     data: Record<string, unknown>,
     results: NormalizedResult[],
-    options: SerpBaseSearchOptions | SerpBaseNewsOptions,
+    options: SerpBaseOptions,
   ): { content: string; citations: Citation[] } {
     const parts: string[] = [];
     const citations = results.map((result) => this.citation(result));
@@ -410,7 +477,7 @@ export class SerpBaseProvider extends BaseProvider {
   ): ProviderResult {
     return this.failure(
       durationMs,
-      `Malformed SerpBase ${this.kind} response: ${detail}`,
+      `Malformed SerpBase ${this.kind === 'ai_mode' ? 'Google AI Mode' : this.kind} response: ${detail}`,
       { kind: 'provider' },
       usage,
     );
@@ -718,6 +785,17 @@ function record(value: unknown): Record<string, unknown> | undefined {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : undefined;
+}
+
+/** Remove control characters but keep the line structure of Markdown. */
+function stripControlCharacters(value: string): string {
+  return Array.from(value, (character) => {
+    const codePoint = character.codePointAt(0) ?? 0;
+    return (codePoint <= 31 && ![9, 10, 13].includes(codePoint)) ||
+      codePoint === 127
+      ? ''
+      : character;
+  }).join('');
 }
 
 function sanitizeControlCharacters(value: string): string {

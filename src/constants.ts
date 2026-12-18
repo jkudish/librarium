@@ -477,6 +477,7 @@ export const DEFAULT_GROUPS: Record<string, string[]> = {
     'cloro-google-ai-overview-live',
     'cloro-bing-ai-mode',
     'cloro-bing-ai-mode-live',
+    'serpbase-google-ai-mode',
   ],
 };
 

@@ -168,6 +168,7 @@ function surfaceProfile(input: {
   readonly selection_order: number;
   readonly operator_id: string;
   readonly surface_id: string;
+  readonly collector_id?: 'searchapi' | 'serpbase';
 }): ExecutableProfileDeclaration {
   return declare({
     profile_id: 'surface',
@@ -183,13 +184,17 @@ function surfaceProfile(input: {
     retrieval_method: 'surface_collector',
     access_mode: 'collected',
     operator_id: input.operator_id,
-    collector_id: 'searchapi',
+    collector_id: input.collector_id ?? 'searchapi',
     surface_id: input.surface_id,
     surface_context: {
       account_context: 'unknown',
       personalization: 'unknown',
     },
-    workflows: ['visibility'],
+    // Only SearchAPI surfaces join the built-in visibility workflow; other
+    // collectors are opt-in, like DataForSEO and Cloro.
+    ...(input.collector_id === undefined && {
+      workflows: ['visibility'] as const,
+    }),
   });
 }
 
@@ -1233,6 +1238,32 @@ export const BUILTIN_PROVIDER_CATALOG: readonly ProviderCatalogEntry[] = [
         retrieval_method: 'search_endpoint',
         access_mode: 'brokered',
         operator_id: 'google',
+      }),
+    ],
+  },
+  {
+    provider_id: 'serpbase-google-ai-mode',
+    order: 240,
+    aliases: [],
+    display: {
+      family: 'SerpBase',
+      name: 'SerpBase Google AI Mode',
+      description:
+        'SerpBase-observed Google AI Mode answer with its cited pages, in one synchronous call.',
+      best_for: 'Low-cost Google AI Mode answers and citations.',
+      setup_url: 'https://serpbase.dev/docs/google_ai_mode',
+    },
+    credential: {
+      env_var: 'SERPBASE_API_KEY',
+      required: true,
+      auto_enable: false,
+    },
+    profiles: [
+      surfaceProfile({
+        selection_order: 490,
+        operator_id: 'google',
+        surface_id: 'google_ai_mode',
+        collector_id: 'serpbase',
       }),
     ],
   },

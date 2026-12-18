@@ -80,6 +80,7 @@ import { SearchApiGoogleAiOverviewProvider } from './searchapi-google-ai-overvie
 import { SerpApiProvider } from './serpapi.js';
 import { SerpBaseProvider } from './serpbase.js';
 import {
+  SerpBaseAiModeOptionsSchema,
   SerpBaseNewsOptionsSchema,
   SerpBaseSearchOptionsSchema,
 } from './serpbase-options.js';
@@ -403,6 +404,10 @@ const factories: Record<string, ProviderFactory> = {
   'serpbase-news': typedFactory(
     SerpBaseNewsOptionsSchema,
     (context) => new SerpBaseProvider('news', context.options),
+  ),
+  'serpbase-google-ai-mode': typedFactory(
+    SerpBaseAiModeOptionsSchema,
+    (context) => new SerpBaseProvider('ai_mode', context.options),
   ),
   ...Object.fromEntries(
     (Object.keys(DATAFORSEO_DESCRIPTORS) as DataForSeoAdapterId[]).map((id) => [

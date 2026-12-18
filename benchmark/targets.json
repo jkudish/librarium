@@ -420,6 +420,13 @@
       "costConfidence": "unknown"
     },
     {
+      "id": "serpbase-google-ai-mode",
+      "tier": "ai-grounded",
+      "envVar": "SERPBASE_API_KEY",
+      "estimatedCostUsd": null,
+      "costConfidence": "unknown"
+    },
+    {
       "id": "cloro-google-search",
       "tier": "raw-search",
       "envVar": "CLORO_API_KEY",
@@ -572,7 +579,8 @@
       "cloro-google-ai-overview",
       "cloro-google-ai-overview-live",
       "cloro-bing-ai-mode",
-      "cloro-bing-ai-mode-live"
+      "cloro-bing-ai-mode-live",
+      "serpbase-google-ai-mode"
     ]
   },
   "candidateGroups": {

@@ -42,7 +42,7 @@ function success(kind: 'search' | 'news', results: unknown[] = []) {
 }
 
 function provider(
-  kind: 'search' | 'news',
+  kind: 'search' | 'news' | 'ai_mode',
   options: Record<string, unknown> = {},
 ) {
   return new SerpBaseProvider(kind, {
@@ -592,5 +592,152 @@ describe('SerpBase provider', () => {
         unit: 'credit',
       }).actual,
     ).toEqual({ billableUnits: 1, source: 'provider_reported' });
+  });
+
+  it('accepts an unconfirmed charge as a success with unknown cost', async () => {
+    const result = await provider('search', {
+      httpClient: transport({
+        ...success('search', [
+          { rank: 1, title: 'Result', link: 'https://example.test/a' },
+        ]),
+        credits_charged: null,
+      }),
+    }).execute('query', { timeout: 2 });
+
+    expect(result.error).toBeUndefined();
+    expect(result.citations.map((citation) => citation.url)).toEqual([
+      'https://example.test/a',
+    ]);
+    expect(result.usage).toBeUndefined();
+    expect(
+      buildProviderMetering('serpbase-search', undefined, result.usage).actual,
+    ).toBeUndefined();
+  });
+});
+
+describe('SerpBase Google AI Mode', () => {
+  function answer(aiMode: unknown, extra: Record<string, unknown> = {}) {
+    return {
+      status: 0,
+      request_id: 'request-ai',
+      elapsed_ms: 5300,
+      credits_charged: 3,
+      ai_mode: aiMode,
+      ...extra,
+    };
+  }
+
+  it('posts the question and locale once and returns the Markdown answer with its cited pages', async () => {
+    const httpClient = transport(
+      answer({
+        text: 'Plain text answer.',
+        markdown: '## Heat pumps\n\n- Move heat\n- Do not burn fuel',
+        sources: [
+          {
+            title: 'Energy.gov',
+            link: 'https://www.energy.gov/heat-pumps',
+            page_title: 'Heat Pump Systems',
+            snippet: 'A heat pump moves heat.',
+          },
+          { title: 'Dupe', link: 'https://www.energy.gov/heat-pumps' },
+          { title: 'No link' },
+          { title: 'Signed', link: 'https://example.test/?token=abc' },
+          {
+            title: 'Wikipedia',
+            link: 'https://en.wikipedia.org/wiki/Heat_pump',
+          },
+        ],
+      }),
+    );
+
+    const result = await provider('ai_mode', {
+      httpClient,
+      gl: 'de',
+      hl: 'de',
+    }).execute('how does a heat pump work', { timeout: 60 });
+
+    expect(httpClient).toHaveBeenCalledOnce();
+    expect(httpClient).toHaveBeenCalledWith(
+      'https://api.serpbase.dev/google/ai_mode',
+      expect.objectContaining({
+        method: 'POST',
+        body: { q: 'how does a heat pump work', hl: 'de', gl: 'de' },
+        retry: { mode: 'never' },
+      }),
+    );
+    expect(result).toMatchObject({
+      provider: 'serpbase-google-ai-mode',
+      tier: 'ai-grounded',
+      content: '## Heat pumps\n\n- Move heat\n- Do not burn fuel',
+      usage: { billableUnits: 3, unit: 'credit' },
+    });
+    expect(result.error).toBeUndefined();
+    expect(result.citations).toEqual([
+      {
+        url: 'https://www.energy.gov/heat-pumps',
+        title: 'Heat Pump Systems',
+        snippet: 'A heat pump moves heat.',
+        publisher: 'Energy.gov',
+        provider: 'serpbase-google-ai-mode',
+        sourceKind: 'web_page',
+      },
+      {
+        url: 'https://en.wikipedia.org/wiki/Heat_pump',
+        title: 'Wikipedia',
+        publisher: 'Wikipedia',
+        provider: 'serpbase-google-ai-mode',
+        sourceKind: 'web_page',
+      },
+    ]);
+  });
+
+  it('falls back to plain text, accepts no sources, and keeps an unconfirmed charge unknown', async () => {
+    const result = await provider('ai_mode', {
+      httpClient: transport(
+        answer({ text: 'Paris.', markdown: '  ' }, { credits_charged: null }),
+      ),
+    }).execute('capital of france', { timeout: 60 });
+
+    expect(result.error).toBeUndefined();
+    expect(result.content).toBe('Paris.');
+    expect(result.citations).toEqual([]);
+    expect(result.usage).toBeUndefined();
+  });
+
+  it('fails an answer without text or with wrong-shaped fields, and rejects Search-only options', async () => {
+    for (const aiMode of [
+      undefined,
+      { text: '', markdown: '' },
+      { text: 'ok', sources: {} },
+    ]) {
+      const result = await provider('ai_mode', {
+        httpClient: transport(answer(aiMode)),
+      }).execute('q', { timeout: 60 });
+      expect(result.error).toContain(
+        'Malformed SerpBase Google AI Mode response',
+      );
+      expect(result.usage).toEqual({ billableUnits: 3, unit: 'credit' });
+    }
+
+    const httpClient = transport(answer({ text: 'ok' }));
+    const result = await provider('ai_mode', { httpClient, page: 2 }).execute(
+      'q',
+      { timeout: 60 },
+    );
+    expect(result.failureDiagnostic).toEqual({ kind: 'invalid_request' });
+    expect(httpClient).not.toHaveBeenCalled();
+  });
+
+  it('estimates 3 credits and prices them only with a configured rate', () => {
+    expect(estimateMetering('serpbase-google-ai-mode')).toMatchObject({
+      billableUnits: 3,
+      unit: 'credit',
+      costConfidence: 'estimated',
+    });
+    expect(
+      estimateMetering('serpbase-google-ai-mode', {
+        options: { creditUsd: 0.0003 },
+      })?.estimatedCostUsd,
+    ).toBeCloseTo(0.0009);
   });
 });
