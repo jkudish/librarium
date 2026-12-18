@@ -1277,7 +1277,7 @@ describe('new public transports', () => {
       });
       expect(
         JSON.parse((listed.content as { text: string }[])[0].text).sources,
-      ).toHaveLength(22);
+      ).toHaveLength(24);
       const denied = await client.callTool({
         name: 'research',
         arguments: { question: 'q', max_cost: '2', dry_run: true },

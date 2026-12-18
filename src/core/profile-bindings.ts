@@ -627,6 +627,7 @@ export const BUILTIN_PROFILE_BINDING_SPECS: readonly BindingSpec[] = [
     'google-ai-mode',
     'google-ai-overview',
     'bing-ai-mode',
+    'meta-ai',
   ].flatMap((surface) => [
     {
       provider_id: `cloro-${surface}`,
@@ -648,6 +649,11 @@ export const BUILTIN_PROFILE_BINDING_SPECS: readonly BindingSpec[] = [
     provider_id: 'cloro-google',
     profile_id: 'news',
     adapter_id: 'cloro-google-news',
+  },
+  {
+    provider_id: 'cloro-bing',
+    profile_id: 'search',
+    adapter_id: 'cloro-bing-search',
   },
   {
     provider_id: 'claude',

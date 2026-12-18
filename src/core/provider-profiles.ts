@@ -397,6 +397,44 @@ const COLLECTOR_CATALOG_ENTRIES: readonly ProviderCatalogEntry[] = [
       }),
     ),
   },
+  collectorEntry({
+    provider_id: 'cloro-meta-ai',
+    order: 236,
+    collector_id: 'cloro',
+    name: 'Meta AI',
+    surface_id: 'meta_ai',
+    operator_id: 'meta',
+    selection_order: 480,
+  }),
+  {
+    provider_id: 'cloro-bing',
+    order: 237,
+    aliases: ['cloro-bing-search'],
+    display: {
+      family: 'Cloro',
+      name: 'Cloro Bing',
+      description: 'Bing web results observed by Cloro.',
+      best_for: 'Ranked Bing sources by country with one synchronous call.',
+      setup_url: CLORO_SETUP_URL,
+    },
+    credential: {
+      env_var: 'CLORO_API_KEY',
+      required: true,
+      auto_enable: false,
+    },
+    profiles: [
+      declare({
+        profile_id: 'search',
+        selection_order: 365,
+        target: NOT_APPLICABLE_TARGET,
+        result_kind: 'search_results',
+        corpora: ['web'],
+        retrieval_method: 'search_endpoint',
+        access_mode: 'brokered',
+        operator_id: 'microsoft',
+      }),
+    ],
+  },
 ];
 
 const SEARCHAPI_SETUP_URL = 'https://www.searchapi.io/';

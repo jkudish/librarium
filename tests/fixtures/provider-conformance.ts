@@ -245,6 +245,18 @@ export const PROVIDER_CONFORMANCE_EVIDENCE: Readonly<
     evidence: ['tests/adapters/cloro.test.ts'],
     lanes: [...base, 'options'],
   },
+  'cloro-meta-ai/standard': {
+    evidence: ['tests/adapters/cloro.test.ts'],
+    lanes: configurableBackground,
+  },
+  'cloro-meta-ai/live': {
+    evidence: ['tests/adapters/cloro.test.ts'],
+    lanes: configurable,
+  },
+  'cloro-bing/search': {
+    evidence: ['tests/adapters/cloro.test.ts'],
+    lanes: [...base, 'options'],
+  },
   'searchapi-chatgpt/surface': {
     evidence: ['tests/adapters/searchapi-answer-engines.test.ts'],
     lanes: [...grounded, 'options'],

@@ -181,12 +181,12 @@ export function productionValidationMatrix(
     (target) => `${target.key}:${target.binding_id}:${target.adapter_id}`,
   );
   if (
-    matrix.targets.length !== 62 ||
-    new Set(actualInventory).size !== 62 ||
+    matrix.targets.length !== 65 ||
+    new Set(actualInventory).size !== 65 ||
     JSON.stringify(actualInventory) !== JSON.stringify(expectedInventory)
   ) {
     throw new CanonicalLiveValidationError(
-      'Production paid validation requires the exact 62-target canonical binding inventory.',
+      'Production paid validation requires the exact 65-target canonical binding inventory.',
     );
   }
   return matrix;

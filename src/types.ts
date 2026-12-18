@@ -205,6 +205,12 @@ export interface ProviderResult {
    * in provider order. Omitted when the provider does not report them.
    */
   searchResults?: SearchResultItem[];
+  /**
+   * Web search queries the provider reported running while answering, in
+   * provider order (Run `search_queries`, spec 1.4). Omitted when it did not
+   * report them.
+   */
+  searchQueries?: string[];
   durationMs: number;
   model?: string;
   tokenUsage?: { input?: number; output?: number };

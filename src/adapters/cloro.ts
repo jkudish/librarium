@@ -278,6 +278,12 @@ export class CloroTaskProvider extends BackgroundBaseProvider {
           parse(this.surface, this.configured.options),
         ),
         idempotencyKey: `librarium-${options.submissionId ?? crypto.randomUUID()}`,
+        // Librarium never uses a result after the attempt deadline, so Cloro
+        // may drop the task by then; a dropped task costs no credits.
+        deliverWithinMinutes: Math.min(
+          1_440,
+          Math.max(1, Math.ceil(options.timeout / 60)),
+        ),
       };
       apiKey = this.getApiKey();
     } catch (error) {
@@ -457,12 +463,18 @@ export class CloroTaskProvider extends BackgroundBaseProvider {
           errorCode({ error: record(data?.response) });
         return {
           kind: 'failed',
-          error: new CloroError(
-            code === 'INSUFFICIENT_CREDITS' || code === 'BILLING_SUSPENDED'
-              ? 'billing'
-              : 'provider',
-            `Cloro could not complete the task${code ? ` (${code})` : ''}.`,
-          ),
+          error:
+            code === 'PROMPT_REFUSED'
+              ? cloroHttpError(422, { error: { code } })
+              : new CloroError(
+                  code === 'INSUFFICIENT_CREDITS' ||
+                    code === 'BILLING_SUSPENDED'
+                    ? 'billing'
+                    : code === 'DELIVERY_DEADLINE_EXCEEDED'
+                      ? 'timeout'
+                      : 'provider',
+                  `Cloro could not complete the task${code ? ` (${code})` : ''}.`,
+                ),
           ...(usage && { usage }),
         };
       }
