@@ -18,5 +18,14 @@ export const SerpBaseSearchOptionsSchema = commonSerpBaseOptions
 /** SerpBase Google News does not accept Search's device or rich-result options. */
 export const SerpBaseNewsOptionsSchema = commonSerpBaseOptions.strict();
 
+/**
+ * SerpBase Google AI Mode takes only the question and its locale; it has no
+ * pages, devices or rich-result modules.
+ */
+export const SerpBaseAiModeOptionsSchema = commonSerpBaseOptions
+  .omit({ page: true })
+  .strict();
+
 export type SerpBaseSearchOptions = z.infer<typeof SerpBaseSearchOptionsSchema>;
 export type SerpBaseNewsOptions = z.infer<typeof SerpBaseNewsOptionsSchema>;
+export type SerpBaseAiModeOptions = z.infer<typeof SerpBaseAiModeOptionsSchema>;

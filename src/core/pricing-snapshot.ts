@@ -20,8 +20,10 @@ const MODEL_DEFAULTS_AT = '2026-10-11T00:00:00.000Z';
 const RESEARCH_TIERS_AT = '2026-10-11T00:00:00.000Z';
 /** DataForSEO and Cloro collectors. */
 const COLLECTORS_AT = '2026-11-26T00:00:00.000Z';
+/** SerpBase Google AI Mode. */
+const SERPBASE_AI_MODE_AT = '2026-12-18T00:00:00.000Z';
 /** The snapshot review time covers its most recently retrieved definition. */
-const REVIEWED_AT = COLLECTORS_AT;
+const REVIEWED_AT = SERPBASE_AI_MODE_AT;
 
 interface DefinitionOptions {
   readonly target?: PriceDefinitionInput['effective_target'];
@@ -521,7 +523,9 @@ const DEFINITIONS: readonly PriceDefinitionInput[] = [
     { requests: '1' },
   ),
 
-  // SerpBase: credits are account-priced and are not USD.
+  // SerpBase: credits are account-priced and are not USD. Google AI Mode
+  // costs 3 credits per request since 2026-11-26 16:00 UTC. Source:
+  // https://serpbase.dev/docs/google_ai_mode (accessed 2026-12-18).
   ...(['search', 'news'] as const).map((profileId) =>
     unavailable(
       'serpbase',
@@ -531,6 +535,14 @@ const DEFINITIONS: readonly PriceDefinitionInput[] = [
       'official:serpbase.dev/docs',
       { credits: '1' },
     ),
+  ),
+  unavailable(
+    'serpbase-google-ai-mode',
+    'surface',
+    ['credits'],
+    accountReason,
+    'official:serpbase.dev/docs/google_ai_mode',
+    { credits: '3' },
   ),
 
   // DataForSEO: exact USD per task. Source:
@@ -716,10 +728,10 @@ export function adapterPricingConditions(identity: {
 export const BUILTIN_PRICING_SNAPSHOT: PricingSnapshotInput =
   validatePricingSnapshot({
     schema_version: 1,
-    version: '2026-11-26.v1',
+    version: '2026-12-18.v1',
     reviewed_at: REVIEWED_AT,
     currency: 'USD',
     fingerprint:
-      'sha256:f730f9d61caeb22c35e0e3ca6ab468f0aacf9b239bf7b0a212378545bd0d3951',
+      'sha256:5496f0f17d6942fd13a575bc388a387049fbcce732c2489478d83560f72ee3dd',
     definitions: DEFINITIONS,
   });

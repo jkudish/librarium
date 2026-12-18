@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Pairs with librarium-spec 1.4.0, which lists the `serpbase` collector for `google-ai-mode`; earlier spec versions do not, so it stays unavailable there.
+
+### Added
+
+- A SerpBase collector for the `google-ai-mode` engine (`serpbase-google-ai-mode/surface`, `SERPBASE_API_KEY`): one synchronous call to SerpBase's Google AI Mode endpoint for 3 credits, with optional `gl` and `hl`. It returns the answer's Markdown (plain text when Markdown is empty) and the pages it cites. SerpBase reports usage in credits, so `cost.reported` stays `null`.
+
+### Fixed
+
+- A successful SerpBase response with `credits_charged: null`, which SerpBase sends when it has not confirmed the charge yet, is now a success with unknown cost instead of a malformed-response failure.
+
 ## [2.1.1] - 2026-12-04
 
 ### Fixed

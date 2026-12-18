@@ -237,6 +237,10 @@ export const PROVIDER_CONFORMANCE_EVIDENCE: Readonly<
     evidence: ['tests/adapters/cloro.test.ts'],
     lanes: configurable,
   },
+  'serpbase-google-ai-mode/surface': {
+    evidence: ['tests/adapters/serpbase.test.ts'],
+    lanes: [...base, 'options'],
+  },
   'cloro-google/search': {
     evidence: ['tests/adapters/cloro.test.ts'],
     lanes: [...base, 'options'],

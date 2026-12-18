@@ -11,6 +11,7 @@ import {
 } from '../adapters/parallel-options.js';
 import { PerplexitySearchOptionsSchema } from '../adapters/perplexity-search-options.js';
 import {
+  SerpBaseAiModeOptionsSchema,
   SerpBaseNewsOptionsSchema,
   SerpBaseSearchOptionsSchema,
 } from '../adapters/serpbase-options.js';
@@ -1130,6 +1131,29 @@ export const BUILTIN_PROVIDER_DEFINITIONS = [
     metering: {
       kind: 'credit_priced',
       defaultUnitsPerRequest: 1,
+      unit: 'credit',
+    },
+    capabilities: inline('always'),
+  }),
+  define({
+    id: 'serpbase-google-ai-mode',
+    registrationOrder: 45,
+    tier: 'ai-grounded',
+    envVar: 'SERPBASE_API_KEY',
+    autoEnable: false,
+    optionsSchema: SerpBaseAiModeOptionsSchema,
+    display: {
+      family: 'SerpBase',
+      name: 'SerpBase Google AI Mode',
+      description:
+        'SerpBase-observed Google AI Mode answer with its cited pages, in one synchronous call.',
+      bestFor: 'Low-cost Google AI Mode answers and citations.',
+      setupUrl: 'https://serpbase.dev/docs/google_ai_mode',
+      order: 240,
+    },
+    metering: {
+      kind: 'credit_priced',
+      defaultUnitsPerRequest: 3,
       unit: 'credit',
     },
     capabilities: inline('always'),
