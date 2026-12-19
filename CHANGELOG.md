@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `html` and `jsonl -o` replace an existing output file atomically and refuse a symbolic link or special file at the output path. Pipes, terminals, FIFOs and a character device named directly, such as `/dev/null`, still receive the output.
+
 ## [2.1.1] - 2026-12-04
 
 ### Fixed
