@@ -57,9 +57,16 @@ export function checkRemoved(argv: string[]) {
   }
 }
 function print(value: unknown) {
-  process.stdout.write(
-    `${typeof value === 'string' ? value : JSON.stringify(value, null, 2)}\n`,
-  );
+  const output =
+    typeof value === 'string'
+      ? // biome-ignore lint/suspicious/noControlCharactersInRegex: Strip terminal controls but preserve tabs and newlines.
+        value.replace(/[\x00-\x08\x0b-\x1f\x7f-\x9f]/g, '')
+      : JSON.stringify(value, null, 2);
+  process.stdout.write(`${output}\n`);
+}
+function printPath(path: string) {
+  if (process.stdout.isTTY) print(path);
+  else process.stdout.write(`${path}\n`);
 }
 function display(run: Run, json = false) {
   if (json) {
@@ -367,7 +374,7 @@ export function createRunCliProgram(): Command {
           '',
         )}${run.skipped.length ? `<section><h2>Skipped sources</h2><ul>${run.skipped.map((skip) => `<li>${escapeHtml(skip.source)}: ${skip.reason}</li>`).join('')}</ul></section>` : ''}</main></body></html>`;
       writeFileSync(resolve(options.output), html);
-      print(resolve(options.output));
+      printPath(resolve(options.output));
     });
   program
     .command('usage')
@@ -411,7 +418,7 @@ export function createRunCliProgram(): Command {
   const configCommand = program
     .command('config')
     .description('Read and edit v3 configuration');
-  configCommand.command('path').action(() => print(configV3Path()));
+  configCommand.command('path').action(() => printPath(configV3Path()));
   configCommand.command('show').action(() => {
     const config = loadConfigV3();
     print({

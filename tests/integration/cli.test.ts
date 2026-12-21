@@ -138,14 +138,37 @@ describe('built Run CLI, offline only', () => {
       reported: null,
       complete: false,
     });
-    const output = join(home, 'report.html');
-    expect(run(['html', doc.id, '-o', output]).status).toBe(0);
+    const output = join(
+      home,
+      process.platform === 'win32' ? 'report.html' : 'report\r.html',
+    );
+    const exported = run(['html', doc.id, '-o', output]);
+    expect(exported.status).toBe(0);
+    expect(exported.stdout).toBe(`${output}\n`);
     expect(readFileSync(output, 'utf8')).toContain('Canberra');
     const html = readFileSync(output, 'utf8');
     expect(html).toContain('<h2>Findings</h2>');
     expect(html).toContain('&lt;script&gt;');
     expect(html).not.toContain('<script>');
     expect(html).not.toContain('href="javascript:');
+  });
+  it('preserves provider text in JSON while removing controls from terminal output', () => {
+    const answer = 'First\x07 line\n\tSecond line';
+    const researched = run(
+      ['research', 'terminal text', '--only', 'kagi', '--json'],
+      'run-transport',
+      { FIXTURE_ANSWER: answer },
+    );
+    expect(researched.status, researched.stderr).toBe(0);
+    const doc = RunSchema.parse(JSON.parse(researched.stdout));
+    const { id } = doc;
+    const shown = run(['show', id, '--source', 'kagi']);
+    expect(shown.status, shown.stderr).toBe(0);
+    expect(shown.stdout).toContain('First line\n\tSecond line');
+    const json = run(['show', id, '--source', 'kagi', '--json']);
+    expect(json.status, json.stderr).toBe(0);
+    expect(doc.results[0].answer).toContain(answer);
+    expect(JSON.parse(json.stdout)).toEqual(doc.results[0]);
   });
   it('durably detaches deep work and resumes from a new process without submitting again', () => {
     const result = run(
