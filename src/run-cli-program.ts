@@ -57,9 +57,12 @@ export function checkRemoved(argv: string[]) {
   }
 }
 function print(value: unknown) {
-  process.stdout.write(
-    `${typeof value === 'string' ? value : JSON.stringify(value, null, 2)}\n`,
-  );
+  const output =
+    typeof value === 'string'
+      ? // biome-ignore lint/suspicious/noControlCharactersInRegex: Strip terminal controls but preserve tabs and newlines.
+        value.replace(/[\x00-\x08\x0b-\x1f\x7f-\x9f]/g, '')
+      : JSON.stringify(value, null, 2);
+  process.stdout.write(`${output}\n`);
 }
 function display(run: Run, json = false) {
   if (json) {

@@ -147,6 +147,24 @@ describe('built Run CLI, offline only', () => {
     expect(html).not.toContain('<script>');
     expect(html).not.toContain('href="javascript:');
   });
+  it('preserves provider text in JSON while removing controls from terminal output', () => {
+    const answer = 'First\x07 line\n\tSecond line';
+    const researched = run(
+      ['research', 'terminal text', '--only', 'kagi', '--json'],
+      'run-transport',
+      { FIXTURE_ANSWER: answer },
+    );
+    expect(researched.status, researched.stderr).toBe(0);
+    const doc = RunSchema.parse(JSON.parse(researched.stdout));
+    const { id } = doc;
+    const shown = run(['show', id, '--source', 'kagi']);
+    expect(shown.status, shown.stderr).toBe(0);
+    expect(shown.stdout).toContain('First line\n\tSecond line');
+    const json = run(['show', id, '--source', 'kagi', '--json']);
+    expect(json.status, json.stderr).toBe(0);
+    expect(doc.results[0].answer).toContain(answer);
+    expect(JSON.parse(json.stdout)).toEqual(doc.results[0]);
+  });
   it('durably detaches deep work and resumes from a new process without submitting again', () => {
     const result = run(
       ['research', 'deep q', '--deep', '--only', 'exa', '--no-wait', '--json'],
