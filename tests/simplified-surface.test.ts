@@ -649,6 +649,7 @@ describe('Run lifecycle without network', () => {
     const store = new MemoryRunStore();
     const run = await createLibrarium({
       store,
+      config: { version: 3, sources: { google: { key: 'configured-key' } } },
       env: { SERPAPI_API_KEY: 'selected-collector-key' },
       httpClient: async () =>
         response({
@@ -669,6 +670,19 @@ describe('Run lifecycle without network', () => {
     expect(JSON.stringify(await store.get(run.id))).not.toContain(
       'selected-collector-key',
     );
+  });
+  it('keeps the configured key for the configured collector', async () => {
+    const run = await createLibrarium({
+      store: new MemoryRunStore(),
+      config: { version: 3, sources: { google: { key: 'configured-key' } } },
+      env: {},
+      httpClient: async () =>
+        response({
+          organic_results: [{ link: 'https://example.com' }],
+        }) as never,
+    }).research('q configured-key', { only: ['google'] });
+    expect(run.question).toBe('q [REDACTED]');
+    expect(run.status).toBe('done');
   });
   it('stores before dispatch and redacts evidence before a custom store receives it', async () => {
     const store = new MemoryRunStore();

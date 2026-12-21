@@ -185,25 +185,24 @@ export function createLibrarium(input: LibrariumOptions = {}): Librarium {
       source.kind === 'engine'
         ? engineConfig(source)
         : config.sources[source.id];
-    const variant = resolveSourceVariant(
-      source,
-      depth,
-      options,
-      (configured?.collector as string) ?? config.engines.collector,
-    );
-    // A research source's collector option brings its own credential: the
-    // configured key belongs to the source's direct provider.
+    const collector = engineConfig(source).collector;
+    const variant = resolveSourceVariant(source, depth, options, collector);
+    if (!variant) return undefined;
+    // A configured key belongs to the credential of the configured variant.
     const key =
-      source.kind === 'research' && variant?.env.includes('+')
-        ? undefined
-        : configured?.key;
+      configured?.key &&
+      variant.env ===
+        resolveSourceVariant(source, depth, sourceOptions(source), collector)
+          ?.env
+        ? configured.key
+        : undefined;
     return key?.startsWith('env:')
       ? env[key.slice(4)]
       : key?.startsWith('$')
         ? env[key.slice(1)]
         : key?.startsWith('keychain:')
           ? input.resolveCredential?.(key)
-          : (key ?? envCredential(variant?.env));
+          : (key ?? envCredential(variant.env));
   };
   /** `A+B` names a two-part credential, such as DataForSEO's login and password. */
   const envCredential = (name = '') => {
