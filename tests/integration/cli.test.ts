@@ -138,8 +138,13 @@ describe('built Run CLI, offline only', () => {
       reported: null,
       complete: false,
     });
-    const output = join(home, 'report.html');
-    expect(run(['html', doc.id, '-o', output]).status).toBe(0);
+    const output = join(
+      home,
+      process.platform === 'win32' ? 'report.html' : 'report\r.html',
+    );
+    const exported = run(['html', doc.id, '-o', output]);
+    expect(exported.status).toBe(0);
+    expect(exported.stdout).toBe(`${output}\n`);
     expect(readFileSync(output, 'utf8')).toContain('Canberra');
     const html = readFileSync(output, 'utf8');
     expect(html).toContain('<h2>Findings</h2>');
