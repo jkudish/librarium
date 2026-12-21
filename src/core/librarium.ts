@@ -193,7 +193,11 @@ export function createLibrarium(input: LibrariumOptions = {}): Librarium {
         .map((name) => resolveSourceVariant(source, depth, options, name))
         .find((candidate) => candidate?.js === boundProfile);
     }
-    if (!variant) return undefined;
+    if (!variant) {
+      if (boundProfile)
+        throw new Error(`Stored source profile unavailable: ${source.id}`);
+      return undefined;
+    }
     // A configured key belongs to the credential of the configured variant.
     const configuredOptions = sourceOptions(source);
     const configuredVariant =
@@ -726,16 +730,18 @@ export function createLibrarium(input: LibrariumOptions = {}): Librarium {
         doc.state.options as Record<string, Record<string, unknown>> | undefined
       )?.[definition.id];
       const { provider_id, profile_id } = slot.primary.identity;
+      const key = keyFor(
+        definition,
+        doc.run.depth,
+        frozen ?? sourceOptions(definition),
+        custom.some((source) => source.id === definition.id)
+          ? undefined
+          : `${provider_id}/${profile_id}`,
+      );
+      if (key && !credentials.includes(key)) credentials.push(key);
       providers[configId] = {
         ...providers[configId],
-        apiKey: keyFor(
-          definition,
-          doc.run.depth,
-          frozen ?? sourceOptions(definition),
-          custom.some((source) => source.id === definition.id)
-            ? undefined
-            : `${provider_id}/${profile_id}`,
-        ),
+        apiKey: key,
       };
     }
     const instances = new Map<string, Provider | undefined>();
