@@ -180,22 +180,27 @@ export function createLibrarium(input: LibrariumOptions = {}): Librarium {
     source: SourceDefinition,
     depth: 'quick' | 'deep',
     options: Record<string, unknown>,
+    boundProfile?: string,
   ) => {
     const configured =
       source.kind === 'engine'
         ? engineConfig(source)
         : config.sources[source.id];
     const collector = engineConfig(source).collector;
-    const variant = resolveSourceVariant(source, depth, options, collector);
+    let variant = resolveSourceVariant(source, depth, options, collector);
+    if (boundProfile && variant?.js !== boundProfile) {
+      variant = Object.keys(source.collectors ?? {})
+        .map((name) => resolveSourceVariant(source, depth, options, name))
+        .find((candidate) => candidate?.js === boundProfile);
+    }
     if (!variant) return undefined;
     // A configured key belongs to the credential of the configured variant.
+    const configuredOptions = sourceOptions(source);
+    const configuredVariant =
+      resolveSourceVariant(source, 'quick', configuredOptions, collector) ??
+      resolveSourceVariant(source, 'deep', configuredOptions, collector);
     const key =
-      configured?.key &&
-      variant.env ===
-        resolveSourceVariant(source, depth, sourceOptions(source), collector)
-          ?.env
-        ? configured.key
-        : undefined;
+      variant.env === configuredVariant?.env ? configured?.key : undefined;
     return key?.startsWith('env:')
       ? env[key.slice(4)]
       : key?.startsWith('$')
@@ -720,12 +725,16 @@ export function createLibrarium(input: LibrariumOptions = {}): Librarium {
       const frozen = (
         doc.state.options as Record<string, Record<string, unknown>> | undefined
       )?.[definition.id];
+      const { provider_id, profile_id } = slot.primary.identity;
       providers[configId] = {
         ...providers[configId],
         apiKey: keyFor(
           definition,
           doc.run.depth,
           frozen ?? sourceOptions(definition),
+          custom.some((source) => source.id === definition.id)
+            ? undefined
+            : `${provider_id}/${profile_id}`,
         ),
       };
     }
