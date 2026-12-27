@@ -1,5 +1,14 @@
-import { writeFileSync } from 'node:fs';
+import {
+  closeSync,
+  constants,
+  fstatSync,
+  lstatSync,
+  openSync,
+  type Stats,
+  writeFileSync,
+} from 'node:fs';
 import { resolve } from 'node:path';
+import { isatty } from 'node:tty';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { Command } from 'commander';
 import { registerCompletionsCommand } from './commands/completions.js';
@@ -12,6 +21,7 @@ import { registerInstallSkillCommand } from './commands/install-skill.js';
 import { registerUpgradeCommand } from './commands/upgrade.js';
 import { VERSION } from './constants.js';
 import { ConfigV3Schema } from './core/config-v3.js';
+import { safeWriteFile } from './core/fs-utils.js';
 import { decimalFromUnits, decimalUnits, type Run } from './core/run.js';
 import { SOURCE_CATALOG } from './core/source-catalog.js';
 import { createRunMcpServer } from './mcp/run-server.js';
@@ -59,6 +69,47 @@ export function checkRemoved(argv: string[]) {
 function print(value: unknown) {
   process.stdout.write(
     `${typeof value === 'string' ? value : JSON.stringify(value, null, 2)}\n`,
+  );
+}
+// Write to a pipe, terminal or named character device through the open
+// handle, replace a plain file atomically, and never follow a symbolic link to
+// a file or device.
+function writeOutput(path: string, content: string) {
+  let descriptor: number;
+  try {
+    descriptor = openSync(path, constants.O_WRONLY);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+    return safeWriteFile(path, content);
+  }
+  let written = false;
+  try {
+    const opened = fstatSync(descriptor);
+    if (
+      opened.isFIFO() ||
+      opened.isSocket() ||
+      isatty(descriptor) ||
+      (opened.isCharacterDevice() && isEntry(path, opened))
+    ) {
+      writeFileSync(descriptor, content);
+      written = true;
+    }
+  } finally {
+    closeSync(descriptor);
+  }
+  if (written) return;
+  if (!lstatSync(path).isFile())
+    throw new Error(
+      `${path} is a symbolic link or special file; choose another output path`,
+    );
+  safeWriteFile(path, content);
+}
+function isEntry(path: string, opened: Stats) {
+  const entry = lstatSync(path);
+  return (
+    !entry.isSymbolicLink() &&
+    entry.dev === opened.dev &&
+    entry.ino === opened.ino
   );
 }
 function display(run: Run, json = false) {
@@ -344,7 +395,7 @@ export function createRunCliProgram(): Command {
     .option('-o, --output <file>')
     .action(async (id, options) => {
       const line = `${JSON.stringify(await findRun(id))}\n`;
-      if (options.output) writeFileSync(resolve(options.output), line);
+      if (options.output) writeOutput(resolve(options.output), line);
       else process.stdout.write(line);
     });
   program
@@ -366,7 +417,7 @@ export function createRunCliProgram(): Command {
         .join(
           '',
         )}${run.skipped.length ? `<section><h2>Skipped sources</h2><ul>${run.skipped.map((skip) => `<li>${escapeHtml(skip.source)}: ${skip.reason}</li>`).join('')}</ul></section>` : ''}</main></body></html>`;
-      writeFileSync(resolve(options.output), html);
+      writeOutput(resolve(options.output), html);
       print(resolve(options.output));
     });
   program

@@ -5,6 +5,7 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -146,6 +147,39 @@ describe('built Run CLI, offline only', () => {
     expect(html).toContain('&lt;script&gt;');
     expect(html).not.toContain('<script>');
     expect(html).not.toContain('href="javascript:');
+    // Windows needs a privilege to create file symbolic links.
+    if (process.platform !== 'win32') {
+      const target = join(home, 'outside.txt');
+      writeFileSync(target, 'original');
+      rmSync(output);
+      symlinkSync(target, output);
+      const report = run(['html', doc.id]);
+      expect(report.status).not.toBe(0);
+      expect(report.stderr).toContain('symbolic link or special file');
+      const jsonl = join(home, 'run.jsonl');
+      symlinkSync(target, jsonl);
+      const exported = run(['jsonl', doc.id, '-o', jsonl]);
+      expect(exported.status).not.toBe(0);
+      expect(exported.stderr).toContain('symbolic link or special file');
+      expect(readFileSync(target, 'utf8')).toBe('original');
+      const dangling = join(home, 'dangling.jsonl');
+      symlinkSync(join(home, 'absent'), dangling);
+      expect(run(['jsonl', doc.id, '-o', dangling]).status).toBe(0);
+      expect(existsSync(join(home, 'absent'))).toBe(false);
+      const deviceLink = join(home, 'device.jsonl');
+      symlinkSync('/dev/null', deviceLink);
+      expect(run(['jsonl', doc.id, '-o', deviceLink]).status).not.toBe(0);
+      // As root, a regression could replace the real /dev/null.
+      if (process.getuid?.() !== 0) {
+        const device = run(['jsonl', doc.id, '-o', '/dev/null']);
+        expect(device.status, device.stderr).toBe(0);
+      }
+      rmSync(output);
+      writeFileSync(output, 'stale');
+      const replaced = run(['html', doc.id]);
+      expect(replaced.status, replaced.stderr).toBe(0);
+      expect(readFileSync(output, 'utf8')).toContain('Canberra');
+    }
   });
   it('durably detaches deep work and resumes from a new process without submitting again', () => {
     const result = run(
