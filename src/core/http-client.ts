@@ -574,7 +574,10 @@ async function cancelResponseBody(response: Response): Promise<void> {
   }
 }
 
-function abortableSleep(ms: number, signal?: AbortSignal): Promise<void> {
+export function abortableSleep(
+  ms: number,
+  signal?: AbortSignal,
+): Promise<void> {
   if (signal?.aborted) return Promise.reject(new HttpRequestAbortedError());
   return new Promise((resolve, reject) => {
     const timeoutId = setTimeout(() => {
