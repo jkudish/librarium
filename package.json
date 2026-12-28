@@ -75,7 +75,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
-    "@cloudflare/vitest-plugin": "1.11.1",
+    "@cloudflare/vitest-plugin": "1.13.2",
     "@types/node": "^22.20.8",
     "@typescript/typescript6": "6.0.2",
     "ajv": "^8.20.0",
@@ -85,7 +85,7 @@
     "postject": "^1.0.0-alpha.6",
     "strip-ansi": "^7.2.0",
     "tsup": "^9.0.0",
-    "typescript": "7.0.2",
+    "typescript": "7.1.2",
     "vitest": "^5.1.2"
   },
   "overrides": {
